@@ -31,6 +31,7 @@ body {
     display: inline-block!important;
 }
 
+
 /* Fix mobile search field */
 #app-srch-mb.modal-content {
     display: none;
@@ -387,6 +388,14 @@ a.disabled:hover, a.disabled {
     margin-top:2px;
 }
 
+/* For /message/index.php page, show header and hide icon. */
+#page-message-index #page-header {
+    display: block;
+}
+#page-message-index a[id^="message-drawer-toggle-"] {
+    display: none!important;
+}
+
 /* Fix for Notification Preferences page. */
 .preferences-container .preference-table .preference-row .preference-state .preference-state-status-container {
     background-color: #CC4444;
@@ -414,18 +423,13 @@ a {
     vertical-align: baseline;
     border: none;
 }
-.usermenu .dropdown a:first-child {
-    color:white;
-    font-size: 16px;
-}
-.dropdown-menu a.dropdown-item:first-child {
-    color: unset;
-}
-.dropdown-menu a.dropdown-item:first-child:visited {
-    color: #7834bc;
-}
 .dropdown-item:hover, .dropdown-item:focus {
-    color: #fff!important;
+    color:white!important;
+}
+.usermenu .action-menu-trigger .dropdown a.dropdown-toggle {
+    color:white;
+}
+.dropdown-menu>li>a:focus, .dropdown-menu>li>a:hover {
     background-color: #1177d1;
 }
 
@@ -458,15 +462,31 @@ a {
 }
 
 /* Footer box links */
-.footertext,
-.helplink,
-.homelink,
-.logininfo,
-.tool_dataprivacy,
-.purgecaches,
-.tool_usertours-resettourcontainer {
+#wb-info .footertext,
+#wb-info .helplink,
+#wb-info .homelink,
+#wb-info .logininfo,
+#wb-info .tool_dataprivacy,
+#wb-info .purgecaches,
+#wb-info .tool_usertours-resettourcontainer {
     color: white;
 }
+
+/* Footer links that have focus. */
+#wb-info .footertext a:focus,
+#wb-info .footertext a:focus,
+#wb-info .helplink a:focus,
+#wb-info .homelink a:focus,
+#wb-info .logininfo a:focus,
+#wb-info .tool_dataprivacy a:focus,
+#wb-info .purgecaches a:focus,
+#wb-info .tool_usertours-resettourcontainer a:focus {
+    background-color: transparent;
+    outline: 0;
+    -webkit-box-shadow: 0 0 0 0.2rem rgb(15 111 197 / 75%);
+    box-shadow: 0 0 0 0.2rem rgb(15 111 197 / 75%);
+}
+
 /* Last modified date */
 /* Moodle footer info */
 #wb-info a {
@@ -541,14 +561,17 @@ ul {
     margin-left: 4rem;
 }
 
-/* Turn off the border around the main content section */
-#region-main {
-    border: none;
-}
-
 /* form labels on settings page */
 .form-label .form-shortname {
     font-size: 1.1rem
+}
+
+/* Fix for Moodle using "hidden" to hide fieldset borders instead of whole element. */
+fieldset.hidden {
+    display: inherit!important;
+}
+fieldset {
+    min-width: min-content;
 }
 
 /* User profile heading */
@@ -660,6 +683,7 @@ li.section.hidden, .block.hidden, .block.invisible {
     margin-bottom: 0;
 }
 
+
 /* Adjust size of close button. */
 .close, .moodle-dialogue-base .closebutton {
     font-size: 3rem;
@@ -677,9 +701,20 @@ li.section.hidden, .block.hidden, .block.invisible {
     color: #666666!important;
 }
 
-/* Fix overflow in main content region. */
-#region-main {
+/* Fix overflow and turn off the border around main content region. */
+ region-main {
     overflow-x: visible;
+    border: none;
+}
+/* Eliminate horizontal scroll bar on pages like Admin:Developement:Debugging. */
+#region-main .row {
+    margin-right: -13px;
+    margin-left: -13px;
+}
+
+/* Position of gear menu when editing an activity/resource. */
+#region-main-settings-menu>div {
+  top: -60px;
 }
 
 /* Fix overflow in sidebar blocks. */
@@ -840,6 +875,11 @@ a[rel~="external"]:after {
 }
 .form-check-input {
     position: static;
+}
+
+/* Fix tabs in Activity Chooser tabs. */
+.chooser-container .nav.nav-tabs {
+    display: inherit;
 }
 
 /* For for WET media objects that should be pulled to the right. */
@@ -1261,12 +1301,6 @@ img.activityicon {
     background-color: transparent;
 }
 
-/* Nav Drawer - remove navigation in course */
-.pagelayout-course #nav-drawer .list-group:nth-child(2),
-.pagelayout-incourse #nav-drawer .list-group:nth-child(2) {
-    display: none;
-}
-
 /* Course enrolment page. */
 #page-enrol-index .coursebox {
     max-width: 960px;
@@ -1288,6 +1322,11 @@ img.activityicon {
 /* Add spacing between radio buttons. */
 .feedback_itemlist .form-check-input {
     margin-left: 15px;
+}
+/* Move the Edit link to the right of fields when editing Feedback activity forms. */
+body.path-mod-feedback div.feedback_itemlist .moodle-actionmenu,
+body.path-mod-feedback div.feedback-item-label span.d-inline-block {
+    float: right;
 }
 
 /* Fix line height. */
@@ -1575,14 +1614,12 @@ img.activityicon {
 /* ******************** */
 /* Kludge/Hack section. */
 /* ******************** */
-/* Kludge fix for question in lesson on:
-https://intranet.ised-isde.canada.ca/campus/mod/lesson/view.php?id=112
-*/
+/* Kludge fix for question in lesson. */
 #page-mod-lesson-view .mform .contents .no-overflow {
     width:100%
 }
 
-/* Fix Users > Permissions > Role assignment table. */
+/* Fix Site Admin > Users > Permissions > Role assignment table. */
 .path-admin #assignrole {
     width: 100%;
 }
@@ -1595,8 +1632,14 @@ https://intranet.ised-isde.canada.ca/campus/mod/lesson/view.php?id=112
 .path-admin #assignrole .c3 {
    white-space: nowrap;
 }
-/* Fix Users > Permissions > Manage Roles table. */
+/* Fix Site Admin > Users > Permissions > Manage Roles table. */
 .path-admin .admintable td.c0,
 .path-admin .admintable td.c3 {
     min-width: 210px;
+}
+
+/* Fix for Completion Progress block. */
+.block_completion_progress .progressBarCell {
+    height: 2.7rem;
+    font-size: 1.4rem
 }
