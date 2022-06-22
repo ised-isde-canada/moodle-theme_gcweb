@@ -49,18 +49,24 @@
 // Sort "My Courses" and perhaps other menus
 
 $(function() {
+
     $.fn.sortList = function() {
-    var mylist = $(this);
-    var listitems = $('li', mylist).get();
-    listitems.sort(function(a, b) {
-        var compA = $(a).text().toUpperCase();
-        var compB = $(b).text().toUpperCase();
-        return (compA < compB) ? -1 : 1;
-    });
-    $.each(listitems, function(i, itm) {
-        mylist.append(itm);
-    });
+		var mylist = $(this);
+		var listitems = $('li', mylist).get();
+		listitems.sort(function(a, b) {
+			var compA = $(a).text().trim();
+			var compB = $(b).text().trim();
+			console.log(compA + " < " + compB);
+			return (compA < compB) ? -1 : 1;
+		});
+		console.log("XXXXXXXXXXXXXXXXXXXXXXXXXX");
+		$.each(listitems, function(i, itm) {		
+			console.log(i);
+			mylist.append(itm);
+		});
+		
    }
+   
 	$('nav ul li a').each(function(index){
 		//console.log( $( this ).text().indexOf("My courses") );
 		if( $( this ).text().indexOf("My courses") >= 1){
