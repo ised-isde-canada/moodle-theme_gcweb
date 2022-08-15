@@ -68,8 +68,8 @@
         {{#js}}
         require(['theme_boost/loader']);
         {{#shownavdrawer}}
-        require(['theme_boost/drawer'], function(drawer) {
-            drawer.init();
+        require(['theme_boost/drawer'], function(mod) {
+            mod.init();
         });
         {{/shownavdrawer}}
         {{/js}}
@@ -83,6 +83,10 @@
         <![endif]-->
         <script src="{{{ wetboew }}}/GCWeb/js/theme.min.js"></script>
         <script src="{{{ wetboew }}}/cdts/cdtscustom.js"></script>
+		
+		<style>
+			.courses .customfields-container {display:none;}
+		</style>
 
         <div id="level-access-access-assistant-highlight-container" data-ae_invis="true"></div>
         {{#shownavdrawer}}
