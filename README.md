@@ -40,6 +40,7 @@ By using this theme, departments and agencies in the Government of Canada can fo
 * The theme now supports H5P activity content types and the H5P Content Bank.
 * Corrected some display issues on the Dashboard, Feedback activity, page footer and in the menu in mobile view.
 * Addressed several reported accessibility issues.
+* Fixed the missing gear (Actions) menu on Content Bank pages. It now appears next to the side panel button.
 * Dropped support for Internet Explorer (IE) 11. Added alert message for these users.
 
 TODO list:

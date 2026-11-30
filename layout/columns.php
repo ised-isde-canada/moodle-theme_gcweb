@@ -53,6 +53,7 @@ $templatecontext = [
     'lang' => $_PAGE['lang'],
     'lastmodified' => $_PAGE['lastmodified'],
     'pagebutton' => $_PAGE['pagebutton'],
+    'headeractions' => $PAGE->get_header_actions(),
     'showproblembutton' => $_PAGE['showproblembutton'],
     'problembuttonurl' => $_PAGE['problembuttonurl'],
     'showsharebutton' => $_PAGE['showsharebutton'],
