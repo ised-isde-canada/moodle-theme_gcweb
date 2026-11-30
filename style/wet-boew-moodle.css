@@ -1635,6 +1635,10 @@ img.activityicon {
     transition: none;
     background-color: transparent;
 }
+/* Home page: Lets notices, alerts and link boxes use the full page width. */
+#page-site-index .section .label .contentwithoutlink {
+    padding-right: 0px !important;
+}
 
 /* Course enrolment page. */
 #page-enrol-index .coursebox {
@@ -2149,4 +2153,9 @@ body.path-mod-feedback div.feedback-item-label span.d-inline-block {
 .block_completion_progress .progressBarCell {
     height: 2.7rem;
     font-size: 1.4rem;
+}
+
+/* All pages: Makes multi-line textarea boxes in forms full width. */
+main textarea.form-control {
+    width: 100%;
 }
