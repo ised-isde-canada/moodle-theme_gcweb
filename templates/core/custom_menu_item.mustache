@@ -21,24 +21,24 @@
 }}
 {{^divider}}
 {{#haschildren}}
-<li>
+<li role="presentation">
     <a class="item" aria-haspopup="true" href="#" role="menuitem">
         {{{text}}}
     </a>
     <ul class="sm list-unstyled" role="menu">
         {{#children}}
             {{^divider}}
-                <li><a role="menuitem" href="{{{url}}}" {{#title}}title="{{{title}}}"{{/title}}>{{{text}}}</a></li>
+                <li role="presentation"><a role="menuitem" href="{{{url}}}" {{#title}}title="{{{title}}}"{{/title}}>{{{text}}}</a></li>
             {{/divider}}
             {{#divider}}
-                <li><div class="dropdown-divider" role="presentation"></div></li>
+                <li role="presentation"><div class="dropdown-divider" role="presentation"></div></li>
             {{/divider}}
         {{/children}}
     </ul>
 </li>
 {{/haschildren}}
 {{^haschildren}}
-<li>
+<li role="presentation">
     <a class="item" href="{{{url}}}" {{#title}}title="{{{title}}}"{{/title}} role="menuitem">{{{text}}}</a>
 </li>
 {{/haschildren}}
