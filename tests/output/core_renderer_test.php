@@ -1,0 +1,93 @@
+<?php
+// This file is part of the GCWeb for Moodle LMS theme for Moodle - https://moodle.org/
+//
+// GCWeb for Moodle LMS is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// GCWeb for Moodle LMS is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+/**
+ * Core renderer tests.
+ *
+ * @package   theme_gcweb
+ * @copyright 2026 TNG Consulting Inc.
+ * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+namespace theme_gcweb\output;
+
+/**
+ * Tests for the GCWeb core renderer.
+ *
+ * @package theme_gcweb
+ * @copyright 2026 TNG Consulting Inc.
+ * @license https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+#[\PHPUnit\Framework\Attributes\CoversClass(core_renderer::class)]
+final class core_renderer_test extends \advanced_testcase {
+    /**
+     * Render the user menu for a logged-in user with the given theme settings.
+     *
+     * @param bool $showprofile Value of the "Show Profile link" setting.
+     * @param bool $showlogout Value of the "Show Log Out link" setting.
+     * @return string The user menu HTML.
+     */
+    protected function render_user_menu(bool $showprofile, bool $showlogout): string {
+        global $OUTPUT, $PAGE;
+
+        set_config('customusermenuitems', "profile,moodle|/user/profile.php\ngrades,grades|/grade/report/mygrades.php");
+        set_config('showumprofilelink', (int) $showprofile, 'theme_gcweb');
+        set_config('showumlogoutlink', (int) $showlogout, 'theme_gcweb');
+        $this->setUser($this->getDataGenerator()->create_user());
+
+        $PAGE = new \moodle_page();
+        $PAGE->set_url('/my/');
+        $PAGE->set_context(\core\context\system::instance());
+        $PAGE->force_theme('gcweb');
+        // Ask for the web renderer: in CLI, Moodle would return its CLI renderer. Core reads the global $OUTPUT.
+        $OUTPUT = $PAGE->get_renderer('core', null, RENDERER_TARGET_GENERAL);
+        return $OUTPUT->user_menu();
+    }
+
+    /**
+     * Both links are in the user menu when the settings are on.
+     */
+    public function test_user_menu_shows_links_when_enabled(): void {
+        $this->resetAfterTest();
+
+        $html = $this->render_user_menu(true, true);
+
+        $this->assertStringContainsString('data-title="profile,moodle"', $html);
+        $this->assertStringContainsString('data-title="logout,moodle"', $html);
+    }
+
+    /**
+     * Turned-off links are left out of the HTML, not just hidden, with no stray dividers.
+     */
+    public function test_user_menu_leaves_out_disabled_links(): void {
+        $this->resetAfterTest();
+
+        $html = $this->render_user_menu(false, false);
+
+        $this->assertStringNotContainsString('data-title="profile,moodle"', $html);
+        $this->assertStringNotContainsString('data-title="logout,moodle"', $html);
+        $this->assertStringNotContainsString('/login/logout.php', $html);
+        $this->assertStringContainsString('data-title="grades,grades"', $html);
+        $this->assertStringContainsString('data-title="preferences,moodle"', $html);
+
+        // No divider is left at the start or end of the menu.
+        $dom = new \DOMDocument();
+        $dom->loadHTML('<?xml encoding="utf-8"?>' . $html, LIBXML_NOERROR);
+        $menu = (new \DOMXPath($dom))->query('//*[@role="menu"]')->item(0);
+        $this->assertSame('a', $menu->firstElementChild->tagName);
+        $this->assertSame('a', $menu->lastElementChild->tagName);
+    }
+}

@@ -54,6 +54,9 @@ class core_renderer extends \theme_boost\output\core_renderer {
     /** @var page_context|null The GCWeb template context for this page. */
     protected ?page_context $pagecontext = null;
 
+    /** @var string[] Title identifiers of the links to leave out while the user menu is rendered. */
+    protected array $hiddenusermenulinks = [];
+
     /**
      * Returns '' which removes the default Moodle behaviour. We will deal with the language menu in a different way.
      * @return string empty string
@@ -114,28 +117,87 @@ class core_renderer extends \theme_boost\output\core_renderer {
     }
 
     /**
-     * Standard head HTML, with the formatted "Additional HTML" head content and GCWeb user menu styles.
+     * User menu, without the Profile and Log out links when the theme settings turn them off.
+     *
+     * @param \stdClass|null $user A user object, usually $USER.
+     * @param bool|null $withlinks true if a dropdown should be built.
+     * @return string HTML fragment.
+     */
+    public function user_menu($user = null, $withlinks = null) {
+        $config = get_config('theme_gcweb');
+        $this->hiddenusermenulinks = [];
+        if (empty($config->showumprofilelink)) {
+            $this->hiddenusermenulinks[] = 'profile,moodle';
+        }
+        if (empty($config->showumlogoutlink)) {
+            $this->hiddenusermenulinks[] = 'logout,moodle';
+        }
+
+        try {
+            return parent::user_menu($user, $withlinks);
+        } finally {
+            $this->hiddenusermenulinks = [];
+        }
+    }
+
+    /**
+     * Renders an action menu. While the user menu is rendered, leaves out the links it should hide.
+     *
+     * @param action_menu $menu
+     * @return string HTML
+     */
+    public function render_action_menu(action_menu $menu) {
+        if (empty($this->hiddenusermenulinks)) {
+            return parent::render_action_menu($menu);
+        }
+        $hidden = $this->hiddenusermenulinks;
+        // Only filter the user menu itself, not menus rendered inside it.
+        $this->hiddenusermenulinks = [];
+
+        // Same as core: we don't want the class icon there.
+        $actions = $menu->get_secondary_actions();
+        foreach ($actions as $action) {
+            if ($action instanceof \core\output\action_menu\link && $action->has_class('icon')) {
+                $action->attributes['class'] = preg_replace('/(^|\s+)icon(\s+|$)/i', '', $action->attributes['class']);
+            }
+        }
+        if ($menu->is_empty()) {
+            return '';
+        }
+
+        // Exported items keep the keys of the secondary actions they came from.
+        $context = $menu->export_for_template($this);
+        $items = [];
+        foreach ($actions as $key => $action) {
+            $isdivider = $action instanceof \core\output\action_menu\filler;
+            if (!$isdivider && $action instanceof \core\output\action_menu\link
+                    && in_array($action->attributes['data-title'] ?? '', $hidden, true)) {
+                continue;
+            }
+            // Don't leave a divider at either end, or two in a row.
+            if ($isdivider && (empty($items) || end($items)['isdivider'])) {
+                continue;
+            }
+            $items[] = ['isdivider' => $isdivider, 'item' => $context->secondary->items[$key]];
+        }
+        if (!empty($items) && end($items)['isdivider']) {
+            array_pop($items);
+        }
+        $context->secondary->items = array_column($items, 'item');
+
+        return $this->render_from_template('core/action_menu', $context);
+    }
+
+    /**
+     * Standard head HTML, with the formatted "Additional HTML" head content.
      *
      * @return string
      */
     public function standard_head_html() {
         global $CFG;
 
-        $config = get_config('theme_gcweb');
-        // Hide user menu links with CSS, as set in the theme settings.
-        $extracss = '';
-        if (empty($config->showumprofilelink)) {
-            $extracss .= '#action-menu-1-menubar a[data-title="profile,moodle"] {display:none!important;}';
-        }
-        if (empty($config->showumlogoutlink)) {
-            $extracss .= '#action-menu-1-menubar a[data-title="logout,moodle"] {display:none!important;}';
-        }
-        if ($extracss !== '') {
-            $extracss = '<style>' . $extracss . '</style>';
-        }
-
         $additionalhtmlhead = $CFG->additionalhtmlhead;
-        $CFG->additionalhtmlhead = format_text($additionalhtmlhead . $extracss, FORMAT_HTML,
+        $CFG->additionalhtmlhead = format_text($additionalhtmlhead, FORMAT_HTML,
             ['noclean' => true, 'context' => $this->page->context]);
         $output = parent::standard_head_html();
         $CFG->additionalhtmlhead = $additionalhtmlhead;

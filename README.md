@@ -37,6 +37,8 @@ By using this theme, departments and agencies in the Government of Canada can fo
 
 * Existing theme settings are preserved if the initialization flag is missing.
   An explicit reset requires a site administrator and a valid session key.
+* The "Show Profile link" and "Show Log Out link" settings now remove those
+  links from the user menu, instead of hiding them with CSS.
 * We have completed initial development and specification design.
 * The theme is now compatible with Moodle LMS 3.9, 3.10 and 3.11.
 * The theme now supports H5P activity content types and the H5P Content Bank.
