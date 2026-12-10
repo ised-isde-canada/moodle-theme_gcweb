@@ -1,12 +1,12 @@
 <?php
-// This file is part of the GCWeb for Moodle LMS theme for Moodle - https://moodle.org/
+// This file is part of the GCWeb theme for Moodle - https://moodle.org/
 //
-// GCWeb for Moodle LMS is free software: you can redistribute it and/or modify
+// GCWeb is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 //
-// GCWeb for Moodle LMS is distributed in the hope that it will be useful,
+// GCWeb is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
@@ -189,7 +189,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
     }
 
     /**
-     * Standard head HTML, with the formatted "Additional HTML" head content.
+     * Standard head HTML, with the formatted "Additional HTML" head content and the course list display settings.
      *
      * @return string
      */
@@ -202,6 +202,8 @@ class core_renderer extends \theme_boost\output\core_renderer {
         $output = parent::standard_head_html();
         $CFG->additionalhtmlhead = $additionalhtmlhead;
 
+        $output .= course_list::css_variables(get_config('theme_gcweb'));
+
         // The layout's head template already sets the character set.
         return str_replace('<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />', '', $output);
     }
@@ -213,6 +215,18 @@ class core_renderer extends \theme_boost\output\core_renderer {
      */
     public function full_header() {
         return $this->render_from_template('theme_gcweb/header', $this->page_context()->header());
+    }
+
+    /**
+     * The full breadcrumb trail ("You are here"), as in Moodle 3.x.
+     *
+     * Boost shortens the trail because it shows the same links in its secondary navigation.
+     * GCWeb pages need the full trail in the WET breadcrumb bar.
+     *
+     * @return string
+     */
+    public function navbar(): string {
+        return $this->render_from_template('core/navbar', $this->page->navbar);
     }
 
     /**

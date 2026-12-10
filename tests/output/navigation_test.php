@@ -1,12 +1,12 @@
 <?php
-// This file is part of the GCWeb for Moodle LMS theme for Moodle - https://moodle.org/
+// This file is part of the GCWeb theme for Moodle - https://moodle.org/
 //
-// GCWeb for Moodle LMS is free software: you can redistribute it and/or modify
+// GCWeb is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 //
-// GCWeb for Moodle LMS is distributed in the hope that it will be useful,
+// GCWeb is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
@@ -149,6 +149,9 @@ final class navigation_test extends \advanced_testcase {
         $this->assertStringContainsString('id="theme_boost-drawers-courseindex"', $html);
         $this->assertStringContainsString('show-drawer-left', $html);
         $this->assertStringContainsString('href="#gcweb-courseindex"', $html);
-        $this->assertMatchesRegularExpression('/<ul class="list-inline menu" role="menubar">\s*<li>/', $html);
+        $this->assertMatchesRegularExpression(
+            '/<ul class="list-inline menu" role="menubar">\s*<li role="presentation">\s*<a class="item"/',
+            $html
+        );
     }
 }

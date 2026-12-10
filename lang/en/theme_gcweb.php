@@ -1,12 +1,12 @@
 <?php
-// This file is part of the GCWeb for Moodle LMS theme for Moodle - https://moodle.org/
+// This file is part of the GCWeb theme for Moodle - https://moodle.org/
 //
-// GCWeb for Moodle LMS is free software: you can redistribute it and/or modify
+// GCWeb is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 //
-// GCWeb for Moodle LMS is distributed in the hope that it will be useful,
+// GCWeb is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
@@ -29,20 +29,20 @@ defined('MOODLE_INTERNAL') || die();
  * Plugin specific.
  *******************************/
 // The name of this plugin.
-$string['pluginname'] = 'GCWeb for Moodle LMS ';
-$string['privacy:metadata'] = 'The GCWeb for Moodle LMS theme does not store any personal data about any user.';
+$string['pluginname'] = 'GCWeb';
+$string['privacy:metadata'] = 'The GCWeb theme does not store any personal data about any user.';
 $string['configtitle'] = 'GCWeb';
 // Description shown in the Theme Selector.
 $string['choosereadme'] = '
 <div class="clearfix">
   <div class="well">
-    <h2>GCWeb for Moodle LMS theme</h2>
+    <h2>GCWeb theme</h2>
     <p><img class="img-polaroid" src="gcweb/pix/screenshot.png" alt=""></p>
   </div>
   <div class="well">
     <h2>Credits</h2>
     <h3>About</h3>
-    <p>GCWeb for Moodle LMS, version [version], is a responsive Moodle LMS theme based on the GCWeb <a href="https://www.tbs-sct.gc.ca/ws-nw/index-eng.asp">Web Standards for the Government of Canada</a> and the Moodle LMS core Boost theme.</p>
+    <p>GCWeb, version [version], is a responsive Moodle LMS theme based on the GCWeb <a href="https://www.tbs-sct.gc.ca/ws-nw/index-eng.asp">Web Standards for the Government of Canada</a> and the Moodle LMS core Boost theme.</p>
     <p>Authors: Michael Milette, <a href="https://www.tngconsulting.ca">www.tngconsulting.ca</a></p>
     <h3>Bugs Report</h3>
     <p>You can report bugs using the GitHub Issue Tracker at <a href="https://github.com/wet-boew/wet-boew-moodle/issues">github.com/wet-boew/wet-boew-moodle/issues</a>.</p>
@@ -51,8 +51,8 @@ $string['choosereadme'] = '
     <h3>Demonstration</h3>
     <p>A working example of this theme is available at <a href="https://wet-boew-moodle.tngconsulting.ca">wet-boew-moodle.tngconsulting.ca</a>.</p>
     <h3>Terms and conditions of use</h3>
-    <p>Unless otherwise noted, the overall GCWeb for Moodle LMS theme project, wiki content, documentation, the demonstration site, the WET-BOEW-Moodle Widgets: Working Examples course and source code are Copyright © 2016 onwards by TNG Consulting Inc. Inc.</p>
-    <p>GCWeb for Moodle LMS is provided freely as open-source software. It can be redistributed and/or modified under the terms of the GNU General Public License (GPL) version 3.0. It is distributed in the hope that it will be useful. However, there is no warranty, implied or otherwise, of merchantability or fitness for any purpose. See the GNU General Public License for details.</p>
+    <p>Unless otherwise noted, the overall GCWeb theme project, wiki content, documentation, the demonstration site, the WET-BOEW-Moodle Widgets: Working Examples course and source code are Copyright © 2016 onwards by TNG Consulting Inc. Inc.</p>
+    <p>GCWeb is provided freely as open-source software. It can be redistributed and/or modified under the terms of the GNU General Public License (GPL) version 3.0. It is distributed in the hope that it will be useful. However, there is no warranty, implied or otherwise, of merchantability or fitness for any purpose. See the GNU General Public License for details.</p>
     <p>Moodle is Copyright © 1999 onwards, Martin Dougiamas with portions contributed/copyrighted by many others and all of it is provided under the terms of the GNU GPL 3.0</p>
     <p>If, for any reason, a copy of the GNU General Public License was not included with this project, you can view it online by going to: <a href="https://www.gnu.org/licenses/gpl-3.0.en.html">www.gnu.org/licenses/gpl-3.0.en.html</a></p>
     <p>The Web Experience Toolkit (WET) is covered under Crown Copyright, Government of Canada, and is distributed under the MIT License: <a href="https://wet-boew.github.io/v4.0-ci/License-en.html">wet-boew.github.io/v4.0-ci/License-en.html</a></p>
@@ -106,7 +106,7 @@ $string['courselistlayout3'] = 'Cards - Overlay (bottom)';
 $string['courselistlayout4'] = 'Cards - Skinny Image';
 $string['courselistlayout5'] = 'Cards - Arrow to the left of course name';
 $string['courselistcolumns'] = 'Columns';
-$string['courselistcolumns_desc'] = 'The number of columns used to display course listings. Not applicable to Expandable list, Table list and Default Moodle course list layouts.';
+$string['courselistcolumns_desc'] = 'The most course cards per row in course lists on the Home page, course category pages and the Dashboard (Course overview, Card view). Fewer cards are shown per row when there is not enough space, for example on small screens. Not applicable to Expandable list, Table list and Default Moodle course list layouts.';
 $string['cardheader'] = 'Card header';
 $string['cardheader_desc'] = 'Add a course header. The information you select will appear in the header instead of in the body of the card but you must still enable the field.';
 $string['cardheaderopt0'] = 'None';
@@ -121,7 +121,7 @@ $string['cardfooteropt3'] = 'Contacts';
 $string['cardfooteropt4'] = 'Progress bar';
 $string['cardfooteropt5'] = 'Progress bar/Button';
 $string['cardaspect'] = 'Course image aspect ratio';
-$string['cardaspect_desc'] = 'The aspect ratio of the image\'s width to its height. Choosing the right ratio will make your course images fit better in the course list cards. Not applicable to all layout formats.';
+$string['cardaspect_desc'] = 'The aspect ratio of the image\'s width to its height. Choosing the right ratio will make your course images fit better in the course cards on the Home page, course category pages and the Dashboard (Course overview, Card view). Not applicable to all layout formats.';
 $string['cardimage'] = 'Course image';
 $string['cardimage_desc'] = 'Show course\'s image when displaying course listings. Not applicable to all layout formats.';
 $string['cardscroll'] = 'Scroll';
@@ -171,7 +171,6 @@ $string['filtercoursesbylang_desc'] = 'Courses whose forced language, if set, do
 //
 // User Profile Fields tab (the rest are all built into Moodle).
 //
-$string['moodlenetprofile'] = 'MoodleNet profile ID';
 $string['showprofile_heading'] = 'Select the sections and fields to be displayed when user\'s edit their profile.';
 $string['showprofilesection_desc'] = 'Show the whole section.';
 
@@ -223,11 +222,6 @@ $string['alerttitle'] = 'Title';
 $string['alerttitledesc'] = 'Title for the alert.';
 $string['alerttext'] = 'Text';
 $string['alerttextdesc'] = 'Text to be displayed in your alert.';
-
-$string['alertiedetectenable'] = 'Enable IE detection alert';
-$string['alertiedetectenabledesc'] = 'Enable this alert to warn users to upgrade to a modern web browser.';
-$string['iedetect_heading'] = 'Web browser upgrade recommended';
-$string['iedetect_message'] = 'You are using an outdated web browser. To ensure all features offered by this website are available, we recommend that you use a recent version of <a href="https://www.microsoft.com/en-us/edge">Edge</a>, <a href="https://www.google.com/chrome/">Chrome</a>, <a href="https://www.mozilla.org/en-CA/firefox/new/">Firefox</a> or Safari.';
 
 //
 // Footer tab.

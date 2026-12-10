@@ -1,12 +1,12 @@
 <?php
-// This file is part of the GCWeb for Moodle LMS theme for Moodle - https://moodle.org/
+// This file is part of the GCWeb theme for Moodle - https://moodle.org/
 //
-// GCWeb for Moodle LMS is free software: you can redistribute it and/or modify
+// GCWeb is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 //
-// GCWeb for Moodle LMS is distributed in the hope that it will be useful,
+// GCWeb is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
@@ -67,6 +67,31 @@ final class core_renderer_test extends \advanced_testcase {
 
         $this->assertStringContainsString('data-title="profile,moodle"', $html);
         $this->assertStringContainsString('data-title="logout,moodle"', $html);
+    }
+
+    /**
+     * The breadcrumb trail is complete, including the course and section that Boost leaves out.
+     */
+    public function test_navbar_shows_full_trail(): void {
+        global $OUTPUT, $PAGE;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course(['shortname' => 'GCWEBBC']);
+        $page = $this->getDataGenerator()->create_module('page', ['course' => $course->id, 'name' => 'Breadcrumb page']);
+
+        $PAGE = new \moodle_page();
+        $PAGE->set_cm(get_coursemodule_from_id('page', $page->cmid), $course);
+        $PAGE->set_url('/mod/page/view.php', ['id' => $page->cmid]);
+        $PAGE->set_pagelayout('incourse');
+        $PAGE->force_theme('gcweb');
+        $OUTPUT = $PAGE->get_renderer('core', null, RENDERER_TARGET_GENERAL);
+
+        $html = $OUTPUT->navbar();
+
+        $this->assertStringContainsString('GCWEBBC', $html);
+        $this->assertStringContainsString('Breadcrumb page', $html);
+        $this->assertStringContainsString('aria-current="page"', $html);
     }
 
     /**

@@ -74,6 +74,58 @@ ul.app-list-account {
 .app-bar-mb .usermenu .dropdown a:first-child {
     color: #284142;
 }
+/* The user menu toggle is white for the dark desktop bar. On the light grey mobile bar it must be dark to be seen. */
+.app-bar-mb .usermenu .action-menu-trigger .dropdown a.dropdown-toggle {
+    color: #284142;
+}
+/* The WET main menu and breadcrumb are 100% wide plus a margin, made for Bootstrap 3 gutters. Let them fit the page. */
+#wb-sm .row > .menu,
+#wb-bc .row > .breadcrumb {
+    width: auto;
+}
+/* Keep the site name and all account items on one line in the desktop app bar. */
+@media (min-width: 768px) {
+    .app-bar .container > .row {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        /* CDTS widens this row by 30px for Bootstrap 3 gutters. Moodle's Bootstrap 5 gutters are smaller, so it would overflow. */
+        width: auto;
+    }
+    .app-bar .container > .row::before,
+    .app-bar .container > .row::after {
+        content: none;
+    }
+    .app-bar .container > .row > section {
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
+        float: none;
+    }
+    .app-bar .container > .row > nav {
+        flex: 0 0 auto;
+        width: auto;
+        float: none;
+    }
+    .app-bar ul.app-list-account {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+    .app-bar ul.app-list-account > li {
+        flex: 0 0 auto;
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+}
+/* On medium screens, the user menu shows only the user's picture. The picture keeps the user's name as its text alternative. */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+    .app-bar .usermenu .usertext {
+        display: none;
+    }
+}
 /* Fix colour of focus rings in app-bar. */
 .app-bar [role="button"]:focus {
     background-color: transparent;
@@ -873,10 +925,11 @@ region-main {
     overflow-x: visible;
     border: none;
 }
-/* Eliminate horizontal scroll bar on pages like Admin:Developement:Debugging. */
-#region-main .row {
-    margin-right: -13px;
-    margin-left: -13px;
+
+/* Site administration: line the section names and dividers up under the tabs, as in Moodle 3.9. */
+#page-admin-search #region-main .tab-pane > .container-fluid {
+    padding-left: calc(0.5rem + 15px);
+    padding-right: calc(0.5rem + 15px);
 }
 
 /* Position of gear menu when editing an activity/resource. */
@@ -928,11 +981,6 @@ a#next-activity-link:hover {
     background-color: #0e63ae;
     border-color: #0e63ae;
     text-decoration: none;
-}
-
-/* Dashboard cards - show more of the image height. */
-.dashboard-card-deck .dashboard-card .dashboard-card-img {
-    height: 17rem;
 }
 
 /* Change Password error messages. */
@@ -1042,6 +1090,33 @@ ol.breadcrumb {
 /* Fix subtitles and captions section of Insert Media dialogue. */
 .nav {
     display: block;
+}
+/* Moodle's navigation bars (secondary navigation) are flex rows. Moodle moves items that don't fit into "More". */
+.nav.more-nav {
+    display: flex;
+    margin-left: 0;
+}
+/* Secondary navigation pills. WET sets the root font size to 10px, so the design system's rem sizes are set in px here,
+   and WET's Bootstrap 3 ".nav > li > a" block layout is undone. */
+.secondary-navigation {
+    --mds-spacing-xxs: 4px;
+    --mds-spacing-xs: 8px;
+    --mds-spacing-sm: 12px;
+    --mds-border-radius-md: 8px;
+    --mds-font-size-paragraph-small: 16px;
+    --mds-line-height-paragraph-xs: 20px;
+}
+.secondary-navigation .nav > li > .mds-nav-pill {
+    display: inline-flex;
+    padding: var(--mds-spacing-xs) var(--mds-spacing-sm);
+}
+.secondary-navigation .nav > li > .mds-nav-pill:hover,
+.secondary-navigation .nav > li > .mds-nav-pill:focus {
+    background-color: var(--mds-bg-nav-pill-hover);
+}
+.secondary-navigation .nav > li > .mds-nav-pill--selected:hover,
+.secondary-navigation .nav > li > .mds-nav-pill--selected:focus {
+    background-color: var(--mds-bg-nav-pill-selected);
 }
 .form-check-input {
     position: static;
@@ -1417,16 +1492,27 @@ a.btn-secondary:focus {
     border: none;
 }
 
-/* Course index: a column beside the content on large screens, an overlay on small screens. */
+/* Course index: a full-height panel on the left of the window. On large screens the page moves over to make room for it. */
 
 /* The course index needs JavaScript. Without it, the course page still lists every section and activity. */
 .no-js #gcweb-courseindex,
 .no-js .gcweb-courseindex-toggle {
     display: none;
 }
+/* The panel is fixed to the window, so its place in the page layout takes no space. */
+#gcweb-courseindex {
+    flex: 0 0 0;
+    width: 0;
+    padding: 0;
+}
 #gcweb-courseindex .drawer.drawer-left {
-    background-color: #fff;
-    border-right: 1px solid #ccc;
+    top: 0;
+    height: 100vh;
+    max-height: none;
+    background-color: #26374a;
+    color: #fff;
+    border-right: none;
+    z-index: 1050;
 }
 #gcweb-courseindex .drawerheadertop {
     height: auto;
@@ -1439,55 +1525,85 @@ a.btn-secondary:focus {
 .gcweb-courseindex-toggle {
     margin-bottom: 1rem;
 }
-@media (max-width: 991.98px) {
-    /* The drawer is an overlay here, so its column takes no space. */
-    #gcweb-courseindex {
-        flex: 0 0 0;
-        width: 0;
-        padding: 0;
-    }
-    /* GCWeb has no fixed top navbar, so the drawer uses the full height of the screen. */
-    #gcweb-courseindex .drawer.drawer-left {
-        top: 0;
-        height: 100vh;
-        z-index: 1050;
-    }
+
+/* Course index colours and sizes. WET sets the root font size to 10px, so Moodle's rem sizes are set in px here. */
+#gcweb-courseindex .courseindex .courseindex-item,
+#gcweb-courseindex .courseindex .courseindex-item .courseindex-link,
+#gcweb-courseindex .courseindex .courseindex-chevron,
+#gcweb-courseindex .courseindex .completioninfo,
+#gcweb-courseindex .courseindex .icon {
+    color: #fff;
 }
+#gcweb-courseindex .courseindex .courseindex-item .courseindex-link {
+    font-size: 14px;
+}
+#gcweb-courseindex .courseindex .courseindex-item .icon {
+    font-size: 14px;
+}
+#gcweb-courseindex .courseindex .courseindex-item:hover,
+#gcweb-courseindex .courseindex .courseindex-item.hovering {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+#gcweb-courseindex .courseindex .courseindex-item .courseindex-link:hover,
+#gcweb-courseindex .courseindex .courseindex-item .courseindex-link:focus {
+    color: #fff;
+    text-decoration: underline;
+}
+/* The current page. */
+#gcweb-courseindex .courseindex .courseindex-item.pageitem {
+    background-color: #fff;
+}
+#gcweb-courseindex .courseindex .courseindex-item.pageitem,
+#gcweb-courseindex .courseindex .courseindex-item.pageitem .courseindex-link,
+#gcweb-courseindex .courseindex .courseindex-item.pageitem .icon,
+#gcweb-courseindex .courseindex .courseindex-item.pageitem .completioninfo {
+    color: #26374a;
+}
+#gcweb-courseindex a:focus,
+#gcweb-courseindex .btn:focus,
+#gcweb-courseindex .aabtn:focus {
+    outline: 2px solid #fff;
+    outline-offset: 1px;
+    box-shadow: none;
+}
+#gcweb-courseindex .courseindex-collapsemenu,
+#gcweb-courseindex .courseindex-collapsemenu:hover,
+#gcweb-courseindex .courseindex-collapsemenu:focus {
+    color: #fff;
+    border-color: #fff;
+    background-color: transparent;
+}
+
 @media (min-width: 992px) {
-    #gcweb-courseindex {
-        flex: 0 0 300px;
-        max-width: 300px;
-        padding-right: 15px;
-    }
     #page:not(.show-drawer-left) #gcweb-courseindex {
         display: none;
     }
-    /* Override the fixed and anchored drawer positions from Boost: here the drawer sits in its column. */
+    /* Always in place on large screens: override Boost's slide-in and hide behaviour. Same width as Boost's drawer. */
     #gcweb-courseindex .drawer.drawer-left {
-        position: sticky;
-        top: 0;
-        left: auto;
-        right: auto;
-        width: 100%;
-        max-width: 100%;
-        height: auto;
-        max-height: 100vh;
-        padding-bottom: 0;
-        overflow: visible;
+        position: fixed;
+        left: 0;
+        width: 285px;
+        max-width: 285px;
         visibility: visible;
         transform: none !important;
         transition: none;
-        z-index: 1;
     }
-    #gcweb-courseindex .drawer.drawer-left .drawercontent {
-        flex-basis: auto;
-        overflow-y: auto;
+    /* Move the whole page, header included, to the right of the open course index. */
+    body:has(#page.show-drawer-left) {
+        padding-left: 285px;
+    }
+    body:has(#page.show-drawer-left) .container {
+        width: auto;
+        max-width: 1170px;
     }
 }
 @media print {
     #gcweb-courseindex,
     .gcweb-courseindex-toggle {
         display: none;
+    }
+    body:has(#page.show-drawer-left) {
+        padding-left: 0;
     }
 }
 
@@ -1824,10 +1940,6 @@ body.path-mod-feedback div.feedback-item-label span.d-inline-block {
     line-height: 1.5em;
     margin: 0;
 }
-.courses .clayout2 .card-img,
-.courses .clayout3 .card-img {
-    padding-top: 45%;
-}
 .courses .clayout2 .card-img-overlay {
     bottom: auto;
 }
@@ -1835,235 +1947,63 @@ body.path-mod-feedback div.feedback-item-label span.d-inline-block {
     top: auto;
 }
 
-/* Layout: Masonry */
-.courses .card-columns.cols-1 {
-    column-count: 1;
+/*
+ * Course card lists on the Home page, course category pages and the Dashboard ("Course overview" card view).
+ * The "Columns" theme setting is the most cards per row (--gcweb-courselist-columns, set in the page head).
+ * Fewer cards fit when the list is narrow, so each card stays at least about 260px wide.
+ */
+.courses,
+.card-grid[data-region="card-deck"] {
+    container-type: inline-size;
 }
-.courses .card-columns.cols-2.hasside {
-    column-count: 1;
+.gcweb-course-grid > *,
+.card-grid[data-region="card-deck"]:not(.flex-nowrap) > *,
+.courses .card-columns {
+    --gcweb-fit: 1;
 }
-.courses .card-columns.cols-2.noside {
-    column-count: 2;
-}
-@media (min-width: 576px) {
-    .courses .card-columns.cols-3.hasside {
-        column-count: 2;
-    }
-    .courses .card-columns.cols-3.noside {
-        column-count: 3;
-    }
-    .courses .card-columns.cols-4.hasside {
-        column-count: 3;
-    }
-    .courses .card-columns.cols-4.noside {
-        column-count: 4;
-    }
-    .courses .card-columns.cols-6.hasside {
-        column-count: 1;
-    }
-    .courses .card-columns.cols-6.noside {
-        column-count: 1;
-    }
-    .courses .card-deck .cols-2.hasside {
-        width: 100%;
-    }
-    .courses .card-deck .cols-2.noside {
-        width: 100%;
-    }
-    .courses .card-deck .cols-3.hasside {
-        width: 100%;
-    }
-    .courses .card-deck .cols-3.noside {
-        width: 100%;
-    }
-    .courses .card-deck .cols-4.hasside {
-        width: 100%;
-    }
-    .courses .card-deck .cols-4.noside {
-        width: 100%;
-    }
-    .courses .card-deck .cols-6.hasside {
-        width: 100%;
-    }
-    .courses .card-deck .cols-6.noside {
-        width: 100%;
+@container (min-width: 520px) {
+    .gcweb-course-grid > *,
+    .card-grid[data-region="card-deck"]:not(.flex-nowrap) > *,
+    .courses .card-columns {
+        --gcweb-fit: 2;
     }
 }
-@media (min-width: 768px) {
-    .courses .card-columns.cols-3.hasside {
-        column-count: 2;
-    }
-    .courses .card-columns.cols-3.noside {
-        column-count: 3;
-    }
-    .courses .card-columns.cols-4.hasside {
-        column-count: 3;
-    }
-    .courses .card-columns.cols-4.noside {
-        column-count: 4;
-    }
-    .courses .card-columns.cols-6.hasside {
-        column-count: 1;
-    }
-    .courses .card-columns.cols-6.noside {
-        column-count: 2;
-    }
-    .courses .card-deck .cols-2.hasside {
-        width: 100%;
-    }
-    .courses .card-deck .cols-2.noside {
-        width: 50%;
-    }
-    .courses .card-deck .cols-3.hasside {
-        width: 100%;
-    }
-    .courses .card-deck .cols-3.noside {
-        width: 50%;
-    }
-    .courses .card-deck .cols-4.hasside {
-        width: 100%;
-    }
-    .courses .card-deck .cols-4.noside {
-        width: 50%;
-    }
-    .courses .card-deck .cols-6.hasside {
-        width: 100%;
-    }
-    .courses .card-deck .cols-6.noside {
-        width: 50%;
+@container (min-width: 780px) {
+    .gcweb-course-grid > *,
+    .card-grid[data-region="card-deck"]:not(.flex-nowrap) > *,
+    .courses .card-columns {
+        --gcweb-fit: 3;
     }
 }
-@media (min-width: 992px) {
-    .courses .card-columns.cols-3.hasside {
-        column-count: 2;
-    }
-    .courses .card-columns.cols-3.noside {
-        column-count: 3;
-    }
-    .courses .card-columns.cols-4.hasside {
-        column-count: 3;
-    }
-    .courses .card-columns.cols-4.noside {
-        column-count: 4;
-    }
-    .courses .card-columns.cols-6.hasside {
-        column-count: 2;
-    }
-    .courses .card-columns.cols-6.noside {
-        column-count: 3;
-    }
-    .courses .card-deck .cols-2.hasside {
-        width: 100%;
-    }
-    .courses .card-deck .cols-2.noside {
-        width: 50%;
-    }
-    .courses .card-deck .cols-3.hasside {
-        width: 100%;
-    }
-    .courses .card-deck .cols-3.noside {
-        width: 33%;
-    }
-    .courses .card-deck .cols-4.hasside {
-        width: 100%;
-    }
-    .courses .card-deck .cols-4.noside {
-        width: 50%;
-    }
-    .courses .card-deck .cols-6.hasside {
-        width: 50%;
-    }
-    .courses .card-deck .cols-6.noside {
-        width: 33%;
+@container (min-width: 1040px) {
+    .gcweb-course-grid > *,
+    .card-grid[data-region="card-deck"]:not(.flex-nowrap) > *,
+    .courses .card-columns {
+        --gcweb-fit: 4;
     }
 }
-@media (min-width: 1200px) {
-    .courses .card-columns.cols-3.hasside {
-        column-count: 2;
-    }
-    .courses .card-columns.cols-3.noside {
-        column-count: 3;
-    }
-    .courses .card-columns.cols-4.hasside {
-        column-count: 3;
-    }
-    .courses .card-columns.cols-4.noside {
-        column-count: 4;
-    }
-    .courses .card-columns.cols-6.hasside {
-        column-count: 3;
-    }
-    .courses .card-columns.cols-6.noside {
-        column-count: 4;
-    }
-    .courses .card-deck .cols-2.hasside {
-        width: 50%;
-    }
-    .courses .card-deck .cols-2.noside {
-        width: 50%;
-    }
-    .courses .card-deck .cols-3.hasside {
-        width: 50%;
-    }
-    .courses .card-deck .cols-3.noside {
-        width: 33%;
-    }
-    .courses .card-deck .cols-4.hasside {
-        width: 50%;
-    }
-    .courses .card-deck .cols-4.noside {
-        width: 33%;
-    }
-    .courses .card-deck .cols-6.hasside {
-        width: 33%;
-    }
-    .courses .card-deck .cols-6.noside {
-        width: 25%;
-    }
+.gcweb-course-grid > *,
+.card-grid[data-region="card-deck"]:not(.flex-nowrap) > * {
+    flex: 0 0 auto;
+    width: calc(100% / min(var(--gcweb-courselist-columns, 3), var(--gcweb-fit)));
 }
-@media (min-width: 1600px) {
-    .courses .card-columns.cols-3.hasside {
-        column-count: 2;
-    }
-    .courses .card-columns.cols-3.noside {
-        column-count: 3;
-    }
-    .courses .card-columns.cols-4.hasside {
-        column-count: 3;
-    }
-    .courses .card-columns.cols-4.noside {
-        column-count: 4;
-    }
-    .courses .card-columns.cols-6.hasside {
-        column-count: 4;
-    }
-    .courses .card-columns.cols-6.noside {
-        column-count: 6;
-    }
-    .courses .card-deck .cols-2.hasside {
-        width: 50%;
-    }
-    .courses .card-deck .cols-2.noside {
-        width: 50%;
-    }
-    .courses .card-deck .cols-3.hasside {
-        width: 50%;
-    }
-    .courses .card-deck .cols-3.noside {
-        width: 33%;
-    }
-    .courses .card-deck .cols-4.hasside {
-        width: 33%;
-    }
-    .courses .card-deck .cols-4.noside {
-        width: 25%;
-    }
-    .courses .card-deck .cols-6.hasside {
-        width: 25%;
-    }
-    .courses .card-deck .cols-6.noside {
-        width: 16.6%;
-    }
+/* Layout: Masonry. */
+.courses .card-columns {
+    column-count: min(var(--gcweb-courselist-columns, 3), var(--gcweb-fit));
+    column-gap: 1.5rem;
+}
+.courses .card-columns .card {
+    display: inline-block;
+    width: 100%;
+    margin-bottom: 1.5rem;
+    break-inside: avoid;
+}
+/* Course images use the "Course image aspect ratio" setting (--gcweb-card-ratio, set in the page head). */
+.courses .card-img,
+.course-card .card-img-top {
+    height: auto;
+    padding-top: 0;
+    aspect-ratio: var(--gcweb-card-ratio, 3 / 2);
 }
 
 .courses .card-subtitle {
@@ -2078,7 +2018,7 @@ body.path-mod-feedback div.feedback-item-label span.d-inline-block {
 .courses .card-footer {
     padding: 0 1.25rem;
 }
-.courses .card-deck .card.coursedimmed {
+.courses .card.coursedimmed {
     opacity: 0.7;
 }
 

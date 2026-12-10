@@ -1,12 +1,12 @@
 <?php
-// This file is part of the GCWeb for Moodle LMS theme for Moodle - https://moodle.org/
+// This file is part of the GCWeb theme for Moodle - https://moodle.org/
 //
-// GCWeb for Moodle LMS is free software: you can redistribute it and/or modify
+// GCWeb is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 //
-// GCWeb for Moodle LMS is distributed in the hope that it will be useful,
+// GCWeb is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
@@ -29,20 +29,20 @@ defined('MOODLE_INTERNAL') || die();
  * Plugin specific.
  *******************************/
 // The name of this plugin.
-$string['pluginname'] = 'WET-BOEW-Moodle&nbsp;: GCWeb';
-$string['privacy:metadata'] = 'Le thème WET-BOEW-Moodle&nbsp;: GCWeb ne sauvegarde aucune donnée personnelle des utilisateurs.';
-$string['configtitle'] = 'WET-BOEW-GCWeb';
+$string['pluginname'] = 'GCWeb';
+$string['privacy:metadata'] = 'Le thème GCWeb ne sauvegarde aucune donnée personnelle des utilisateurs.';
+$string['configtitle'] = 'GCWeb';
 // Description shown in the Theme Selector.
 $string['choosereadme'] = '
 <div class="clearfix">
   <div class="well">
-    <h2>Thème GCWeb <abbr title="boîte à outils de l’expérience Web pour Moodle">WET-BOEW-MOODLE</abbr></h2>
+    <h2>Thème GCWeb</h2>
     <p><img class="img-polaroid" src="gcweb/pix/screenshot.png"></p>
   </div>
   <div class="well">
     <h2>Credits</h2>
     <h3>À propos</h3>
-    <p>WET-BOEW-MOODLE&nbsp;: GCWeb, version [version], est un thème réactif de Moodle basé sur les  normes <a href="https://www.tbs-sct.gc.ca/ws-nw/index-eng.asp">Web pour le gouvernement du Canada</a> GCWeb et le thème de base Moodle Boost.</p>
+    <p>GCWeb, version [version], est un thème réactif de Moodle basé sur les  normes <a href="https://www.tbs-sct.gc.ca/ws-nw/index-eng.asp">Web pour le gouvernement du Canada</a> GCWeb et le thème de base Moodle Boost.</p>
     <p>Auteurs&nbsp;: Michael Milette, <a href="https://www.tngconsulting.ca">www.tngconsulting.ca</a></p>
     <h3>Rapport de bugs</h3>
     <p>Vous pouvez signaler des bogues à l\'aide de GitHub Gestionnaire d\'incident à <a href="https://github.com/wet-boew/wet-boew-moodle/issues">github.com/wet-boew/wet-boew-moodle/issues</a>.</p>
@@ -51,8 +51,8 @@ $string['choosereadme'] = '
     <h3>Démonstration</h3>
     <p>Un site Web de démonstration est disponible au <a href="https://wet-boew-moodle.tngconsulting.ca">wet-boew-moodle.tngconsulting.ca</a>. </p>
     <h3>Termes et conditions d\'utilisation</h3>
-    <p>Sauf indication contraire, le projet WET-BOEW-MOODLE dans son ensemble, le contenu du wiki, la documentation, le site de démonstration, le cours <span lang="en">WET-BOEW-Moodle Widgets : Working Examples</span> et le code source sont protégés par Copyright © 2016 par TNG Consulting Inc.</p>
-    <p>WET-BOEW-MOODLE est fourni gratuitement en tant que logiciel <span lang="en">open-source</span> et peut être redistribué et / ou modifié selon les termes de la licence publique générale (LPG) GNU version 3.0 ou ultérieure. Il est distribué dans l\'espoir qu\'il vous sera utile. Cependant, il n\'y a aucune garantie, implicite ou autre, de qualité marchande ou d\'adéquation à un usage quelconque. Voir la licence publique générale GNU pour plus de détails.</p>
+    <p>Sauf indication contraire, le projet GCWeb dans son ensemble, le contenu du wiki, la documentation, le site de démonstration, le cours <span lang="en">WET-BOEW-Moodle Widgets : Working Examples</span> et le code source sont protégés par Copyright © 2016 par TNG Consulting Inc.</p>
+    <p>GCWeb est fourni gratuitement en tant que logiciel <span lang="en">open-source</span> et peut être redistribué et / ou modifié selon les termes de la licence publique générale (LPG) GNU version 3.0 ou ultérieure. Il est distribué dans l\'espoir qu\'il vous sera utile. Cependant, il n\'y a aucune garantie, implicite ou autre, de qualité marchande ou d\'adéquation à un usage quelconque. Voir la licence publique générale GNU pour plus de détails.</p>
     <p>Moodle est copyright © à partir de 1999, Martin Dougiamas avec des parties pouvant faire l\'objet d\'une contribution / protégées par le droit d\'auteur selon les termes de la GNU GPL 3.0</p>
     <p>Si, pour une raison quelconque, une copie de la licence publique générale GNU n\'était pas incluse dans ce projet, vous pouvez la visualiser en ligne à l\'adresse suivante: <a href="https://www.gnu.org/licenses/gpl-3.0.fr.html">www.gnu.org/licenses/gpl-3.0.fr.html</a></p>
     <p>La boîte à outils de l\'expérience Web (BOEW) est protégé par le droit d\'auteur de la Couronne du gouvernement du Canada et distribué sous la licence MIT : <a href="https://wet-boew.github.io/v4.0-ci/Licence-fr.html">wet-boew.github.io/v4.0-ci/Licence-fr.html</a></p>
@@ -106,7 +106,7 @@ $string['courselistlayout3'] = 'Superposition (en bas)';
 $string['courselistlayout4'] = 'Minimal avec la flèche au-dessus de l’image';
 $string['courselistlayout5'] = 'Minimal avec flèche à gauche du nom de cours';
 $string['courselistcolumns'] = 'Colonnes';
-// $string['courselistcolumns_desc'] = '';
+$string['courselistcolumns_desc'] = 'Le nombre maximal de cartes de cours par rangée dans les listes de cours de la page d\'accueil, des pages de catégories de cours et du tableau de bord (Vue d\'ensemble des cours, affichage en cartes). Moins de cartes sont affichées par rangée lorsque l\'espace manque, par exemple sur les petits écrans. Ne s\'applique pas aux dispositions « Liste extensible », « Format de table » et « Moodle par défaut ».';
 $string['cardheader'] = 'Image de cours';
 // $string['cardheader_desc'] = '';
 $string['cardheaderopt0'] = 'Aucun';
@@ -121,7 +121,7 @@ $string['cardfooteropt3'] = 'Contacts';
 $string['cardfooteropt4'] = 'Barre de progression';
 $string['cardfooteropt5'] = 'Barre de progression/Bouton';
 $string['cardaspect'] = 'Rapport hauteur/largeur';
-// $string['cardaspect_desc'] = '';
+$string['cardaspect_desc'] = 'Le rapport entre la largeur et la hauteur de l\'image. Choisir le bon rapport permet d\'adapter les images de cours aux cartes de cours de la page d\'accueil, des pages de catégories de cours et du tableau de bord (Vue d\'ensemble des cours, affichage en cartes). Ne s\'applique pas à toutes les dispositions.';
 $string['cardimage'] = 'Image de cours';
 // $string['cardimage_desc'] = '';
 $string['cardscroll'] = 'Défiler';
@@ -171,7 +171,6 @@ $string['filtercoursesbylang_desc'] = 'Les cours dont la langue est imposée, si
 //
 // User Profile Fields tab (the rest are all built into Moodle).
 //
-$string['moodlenetprofile'] = 'Identifiant du profil MoodleNet';
 // $string['showprofile_heading'] = '';
 // $string['showprofilesection_desc'] = '';
 
@@ -223,11 +222,6 @@ $string['prebreadcrumbs'] = 'Débût du fil d\'ariane';
 // $string['alerttitledesc'] = '';
 // $string['alerttext'] = '';
 // $string['alerttextdesc'] = '';
-
-// $string['alertiedetectenable'] = '';
-// $string['alertiedetectenabledesc'] = '';
-$string['iedetect_heading'] = 'Mise à niveau de navigateur Web recommandée';
-$string['iedetect_message'] = 'Vous utilisez un navigateur Web obsolète. Pour garantir la disponibilité de toutes les fonctionnalités de ce site Web, nous vous recommandons d\'utiliser une version récente d\'<a href="https://www.microsoft.com/fr-fr/edge">Edge</a>, <a href="https://www.google.com/intl/fr_ca/chrome/">Chrome</a>, <a href="https://www.mozilla.org/fr/firefox/new/">Firefox</a> ou Safari.';
 
 //
 // Footer tab.

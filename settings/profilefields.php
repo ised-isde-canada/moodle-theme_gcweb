@@ -1,12 +1,12 @@
 <?php
-// This file is part of the GCWeb for Moodle LMS theme for Moodle - https://moodle.org/
+// This file is part of the GCWeb theme for Moodle - https://moodle.org/
 //
-// GCWeb for Moodle LMS is free software: you can redistribute it and/or modify
+// GCWeb is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 //
-// GCWeb for Moodle LMS is distributed in the hope that it will be useful,
+// GCWeb is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
@@ -33,9 +33,6 @@ $profilefieldsections = ['pictureofuser', 'additionalnames', 'interests', 'optio
 
 // List of user profile fields that we can show or hide.
 $profilefields[] = 'emaildisplay';
-if (empty($CFG->branch) || $CFG->branch >= 311) {
-    $profilefields[] = 'moodlenetprofile';
-}
 $profilefields[] = 'city';
 $profilefields[] = 'country';
 $profilefields[] = 'timezone';
@@ -104,7 +101,7 @@ foreach ($profilefields as $field) {
         $description = '';
     }
     $name = $themename . '/showprofile' . $field;
-    $title = get_string($field, ($field != 'moodlenetprofile' ? 'moodle' : $themename));
+    $title = get_string($field);
     $setting = new admin_setting_configcheckbox($name, $title, $description, $default);
     $setting->set_updatedcallback('theme_reset_all_caches');
     $page->add($setting);

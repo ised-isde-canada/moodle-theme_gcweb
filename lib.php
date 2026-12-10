@@ -1,12 +1,12 @@
 <?php
-// This file is part of the GCWeb for Moodle LMS theme for Moodle - https://moodle.org/
+// This file is part of the GCWeb theme for Moodle - https://moodle.org/
 //
-// GCWeb for Moodle LMS is free software: you can redistribute it and/or modify
+// GCWeb is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 //
-// GCWeb for Moodle LMS is distributed in the hope that it will be useful,
+// GCWeb is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
@@ -28,12 +28,21 @@ defined('MOODLE_INTERNAL') || die();
 // We will add callbacks here as we add features to our theme.
 
 /**
- * Add support for the moodle-local_accessibilitytool plugin, if availble.
+ * Prepare a page that uses this theme, before any output.
  *
- * @param page Moodle page object
+ * Keeps the leading zero on day numbers in dates (for example 2022-10-05), as this theme always has.
+ * A $CFG->nofixday value set in Moodle's config.php takes priority.
+ * Also adds support for the moodle-local_accessibilitytool plugin, if available.
+ *
+ * @param moodle_page $page Moodle page object
  */
 function theme_gcweb_page_init(moodle_page $page) {
     global $CFG;
+
+    if (!isset($CFG->nofixday)) {
+        $CFG->nofixday = true;
+    }
+
     if (file_exists($CFG->dirroot . "/local/accessibilitytool/lib.php")) {
         require_once($CFG->dirroot . "/local/accessibilitytool/lib.php");
         local_accessibilitytool_page_init($page);
@@ -69,9 +78,6 @@ function theme_gcweb_get_extra_scss($theme) {
     // Section: General.
     if (empty($theme->settings->showprofileemaildisplay)) {
         $customcss .= '#fitem_id_maildisplay,'; // Email display.
-    }
-    if ($CFG->branch >= 311 && empty($theme->settings->showmoodlenetprofile)) {
-        $customcss .= '#fitem_id_moodlenetprofile,'; // MoodleNet Profile.
     }
     if (empty($theme->settings->showprofilecity)) {
         $customcss .= '#fitem_id_city,'; // City.

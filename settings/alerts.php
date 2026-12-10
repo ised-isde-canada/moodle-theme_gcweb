@@ -1,12 +1,12 @@
 <?php
-// This file is part of the GCWeb for Moodle LMS theme for Moodle - https://moodle.org/
+// This file is part of the GCWeb theme for Moodle - https://moodle.org/
 //
-// GCWeb for Moodle LMS is free software: you can redistribute it and/or modify
+// GCWeb is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 //
-// GCWeb for Moodle LMS is distributed in the hope that it will be useful,
+// GCWeb is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
@@ -34,19 +34,11 @@ $alerts['success'] = get_string('alertsuccess', $themename);
 $alerts['danger'] = get_string('alertdanger', $themename);
 $alerttypes = array_keys($alerts);
 
-$iedetecttitle = '{mlang en}' . get_string_manager()->get_string('iedetect_heading', 'theme_gcweb', null, 'en') . '{/mlang}'
-        . '{mlang fr}' . get_string_manager()->get_string('iedetect_heading', 'theme_gcweb', null, 'fr') . '{/mlang}';
-$iedetectmessage = '<p>{mlang en}' . get_string_manager()->get_string('iedetect_message', 'theme_gcweb', null, 'en') . '{/mlang}'
-        . '{mlang fr}' . get_string_manager()->get_string('iedetect_message', 'theme_gcweb', null, 'fr') . '{/mlang}</p>';
-
 // Initialize missing settings with defaults, or reset all settings when requested.
 if (empty(get_config($themename, 'init')) || $resettheme) {
     for ($cnt = 1; $cnt <= 4; $cnt++) {
         $setdefault('alert' . $cnt . 'type', $alerttypes[$cnt - 1]);
     }
-    // IE Detection Alert.
-    $setdefault('alertiedetectenable', true);
-    $setdefault('alertiedetecttype', $alerttypes[1]);
 }
 
 // User alerts.
@@ -94,26 +86,6 @@ for ($cnt = 1; $cnt <= 4; $cnt++) {
     $setting->set_updatedcallback('theme_reset_all_caches');
     $page->add($setting);
 }
-
-// Enable IE detection alert.
-$name = 'theme_gcweb/alertiedetectenable';
-$title = get_string('alertiedetectenable', $themename);
-$description = get_string('alertiedetectenabledesc', $themename);
-$default = true;
-$setting = new admin_setting_configcheckbox($name, $title, $description, $default, true, false);
-$setting->set_updatedcallback('theme_reset_all_caches');
-$page->add($setting);
-
-// Enable IE detection alert type.
-$name = 'theme_gcweb/alertiedetecttype';
-$title = get_string('alerttype', $themename);
-$description = get_string('alerttypedesc', $themename);
-$default = $alerttypes[1];
-$setting = new admin_setting_configselect($name, $title, $description, $default, $alerts);
-$setting->set_updatedcallback('theme_reset_all_caches');
-$page->add($setting);
-
-// The heading and text for IE detection alert is in the language pack.
 
 // Add the page after defining all the settings!
 $settings->add($page);

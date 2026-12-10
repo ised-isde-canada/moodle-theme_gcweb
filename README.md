@@ -14,9 +14,9 @@ If you are familiar with Content Management Systems (CMS) like WordPress™, Dru
 
 One of the most popular Free Open Source Software (FOSS) Learning Management Systems (LMS) in the world, Moodle LMS is a web-based application designed for those who would rather spend their time, money and efforts on developing effective e-learning courses instead of perpetual expensive monthly or yearly software licenses costing tens or even hundreds of thousands of dollars. High priorities of the Moodle project team include things like accessibility, support for multiple languages and security.
 
-## What is the GCWeb for Moodle LMS project?
+## What is the GCWeb project?
 
-The purpose of GCWeb for Moodle LMS project on GitHub is to create an open source theme for Moodle LMS software based on version 4.0.30 of the award winning WET-BOEW framework. The initial launch featured the Government of Canada's GCWeb theme on Moodle LMS 3.9 LTS. It now includes support for Moodle 5.3 LTS. Working towards WCAG 2.2 Level AA compliance is a high priority for this project. The theme features many configurable settings for Moodle LMS administrators.
+The purpose of the GCWeb project on GitHub is to create an open source theme for Moodle LMS software based on version 4.0.30 of the award winning WET-BOEW framework. The initial launch featured the Government of Canada's GCWeb theme on Moodle LMS 3.9 LTS. It now includes support for Moodle 5.3 LTS. Working towards WCAG 2.2 Level AA compliance is a high priority for this project. The theme features many configurable settings for Moodle LMS administrators.
 
 By using this theme, departments and agencies in the Government of Canada can focus their limited educational/training budgets on delivering engaging, interactive and effective sustainable educational/e-learning content instead of expensive and never ending software licenses.
 
@@ -39,6 +39,28 @@ By using this theme, departments and agencies in the Government of Canada can fo
   An explicit reset requires a site administrator and a valid session key.
 * The "Show Profile link" and "Show Log Out link" settings now remove those
   links from the user menu, instead of hiding them with CSS.
+* Dates on pages that use this theme keep the leading zero on the day (for
+  example 2022-10-05), as before. To turn this off, add
+  `$CFG->nofixday = false;` to Moodle's `config.php` file.
+* The theme is now called "GCWeb" in Moodle (it was "GCWeb for Moodle LMS").
+* Removed the "MoodleNet profile ID" profile field setting. Moodle no longer
+  has this field.
+* Removed the Internet Explorer (IE) detection alert and its settings.
+* The course index is now a full-height panel on the left of the window, in
+  dark blue (#26374A) with white text. On large screens the page moves over
+  to make room for it.
+* The course secondary navigation (Course, Settings, Participants and so on)
+  now uses the full width of the page.
+* The account items in the application bar stay on one line. On medium
+  screens the user menu shows only the user's picture.
+* The "Columns" course list setting now sets the most course cards per row on
+  the Home page, course category pages, the Dashboard and My courses (Course
+  overview, Card view). Fewer cards are shown when there is not enough space.
+* The "Course image aspect ratio" setting now applies to the course card images
+  on all of those pages.
+* My courses now uses the GCWeb page layout.
+* The "You are here" breadcrumb trail shows the full path again, as in
+  Moodle 3.x (for example Dashboard > Courses > Course > Section > Activity).
 * We have completed initial development and specification design.
 * The theme is now compatible with Moodle LMS 3.9, 3.10 and 3.11.
 * The theme now supports H5P activity content types and the H5P Content Bank.
@@ -69,15 +91,15 @@ Ideas, suggestions or code to share? Please [create a new separate issue](https:
 
 There is a wasteful situation going on in this world, the duplication of time, money and effort. This is severely limiting creativity, innovation and evolution each time someone has to re-create the wheel.
 
-By contributing your ideas, you may see them get implemented and supported in future releases. Contributed code has a chance of being integrated into future releases of GCWeb for Moodle LMS as well. Together with the modular nature of Moodle LMS, this makes it a lot easier to upgrade when new releases of GCWeb and Moodle LMS become available.
+By contributing your ideas, you may see them get implemented and supported in future releases. Contributed code has a chance of being integrated into future releases of GCWeb as well. Together with the modular nature of Moodle LMS, this makes it a lot easier to upgrade when new releases of GCWeb and Moodle LMS become available.
 
 If you are part of Government, education or other large corporations, you can save money by avoiding duplicate spending on development to achieve similar results. As an individual developer, you also get recognition for your contribution efforts.
 
 ## System Requirements
 
-For accessibility reasons, GCWeb for Moodle LMS is only compatible with [Moodle LMS 3.9 LTS](https://docs.moodle.org/dev/Moodle_3.9_release_notes#Server_requirements), [3.10](https://docs.moodle.org/dev/Moodle_3.10_release_notes#Server_requirements) and [3.11](https://docs.moodle.org/dev/Moodle_3.11_release_notes#Server_requirements). An upcoming release will be available for Moodle LMS 5.3 LTS. It has the same Web server, database and web browser requirements which can be found on Moodle.org. Support for other newer versions of Moodle LMS may be added at a later date depending on the level of interest.
+For accessibility reasons, GCWeb is only compatible with [Moodle LMS 3.9 LTS](https://docs.moodle.org/dev/Moodle_3.9_release_notes#Server_requirements), [3.10](https://docs.moodle.org/dev/Moodle_3.10_release_notes#Server_requirements) and [3.11](https://docs.moodle.org/dev/Moodle_3.11_release_notes#Server_requirements). An upcoming release will be available for Moodle LMS 5.3 LTS. It has the same Web server, database and web browser requirements which can be found on Moodle.org. Support for other newer versions of Moodle LMS may be added at a later date depending on the level of interest.
 
-Note: The GCWeb for Moodle LMS theme includes web based mobile support on iOS and Android devices.
+Note: The GCWeb theme includes web based mobile support on iOS and Android devices.
 
 These specifications and requirements may change as development progresses.
 
@@ -87,7 +109,7 @@ Any provided documentation will eventually be available in [the project's Wiki](
 * Changelog
 * Installation
 * Theme configuration
-* Updating GCWeb for Moodle LMS
+* Updating GCWeb
 * Uninstallation
 
 ## Have Ideas? Need support? Reporting a bug?
@@ -108,19 +130,19 @@ It is also made possible thanks to the efforts of hundreds of contributors to re
 
 If you would like to contribute your time, effort or contribute financially to this project in order to accelerate its development, please contact @michaelmilette.
 
-The working examples demo site and the space on GitHub for the GCWeb for Moodle LMS project software is sponsored and maintained by TNG Consulting Inc.
+The working examples demo site and the space on GitHub for the GCWeb project software is sponsored and maintained by TNG Consulting Inc.
 
 ## Limitations
 
 * The theme has limited support for WET-BOEW widgets. To see the current state of WET-BOEW widget compatibility, download and install the [WET-BOEW-GCWeb widgets](https://github.com/michael-milette/wet-boew-moodle-widgets) course in your instance of Moodle LMS configured with a GCWeb theme.
-* Accessibility is a high priority for the GCWeb for Moodle LMS project. However it is not perfect yet.
+* Accessibility is a high priority for the GCWeb project. However it is not perfect yet.
 * This project does not attempt to correct accessibility issues which may exist in Moodle LMS core code. In order to create a site that is WCAG 2.2 Level AA compliant, you may also need to address accessibility issues in Moodle LMS itself. Please consider reporting Moodle LMS core issues in the [Moodle tracker](https://moodle.atlassian.net/jira/projects) - and contribute fixes if you can.
 * This theme may not be compatible with RTL languages.
 * The theme does not support IE 11.
 
 ## License
 
-Unless otherwise noted, the overall GCWeb for Moodle LMS project, wiki content, documentation and source code is Copyright © 2016 onwards by [TNG Consulting Inc.](http://www.tngconsulting.ca/) Inc. with parts which may be contributed/copyrighted by others. GCWeb for Moodle LMS is provided freely as open source software, can be redistributed and/or modified it under the terms of the [GNU General Public License version 3.0 or later](https://github.com/michael-milette/moodle-theme_gcweb/blob/master/LICENSE.txt).
+Unless otherwise noted, the overall GCWeb project, wiki content, documentation and source code is Copyright © 2016 onwards by [TNG Consulting Inc.](http://www.tngconsulting.ca/) Inc. with parts which may be contributed/copyrighted by others. GCWeb is provided freely as open source software, can be redistributed and/or modified it under the terms of the [GNU General Public License version 3.0 or later](https://github.com/michael-milette/moodle-theme_gcweb/blob/master/LICENSE.txt).
 
 It is distributed in the hope that it will be useful. However, **there is no warranty**, implied or otherwise, of merchantability or fitness for any purpose. See the GNU General Public License for details.
 
@@ -129,4 +151,4 @@ https://www.gnu.org/licenses/gpl-3.0.en.html
 
 ## Further information
 
-For further information regarding the GCWeb for Moodle LMS project, please contact Michael Milette at [TNG Consulting Inc.](https://www.tngconsulting.ca/contact) or via [LinkedIn](https://www.linkedin.com/in/michaelmilette).
+For further information regarding the GCWeb project, please contact Michael Milette at [TNG Consulting Inc.](https://www.tngconsulting.ca/contact) or via [LinkedIn](https://www.linkedin.com/in/michaelmilette).

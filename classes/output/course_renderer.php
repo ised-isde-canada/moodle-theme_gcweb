@@ -42,6 +42,7 @@ use heading;
 use pix_icon;
 use image_url;
 use single_select;
+use theme_gcweb\output\course_list;
 
 // Load libraries.
 require_once $CFG->dirroot . '/course/renderer.php';
@@ -162,20 +163,19 @@ class course_renderer extends \core_course_renderer {
             return '';
         }
 
-        global $CFG, $OUTPUT, $USER;
+        global $USER;
 
         // Note: If you modify the list of layouts, you must change the language file, settings/general.php,
         // wet-boew-moodle.css, wet-boew-moodle-min.css and classes/output/course_renderer.php.
         $courselistlayout = optional_param('layout', $this->page->theme->settings->courselistlayout, PARAM_INT);
-        $columns = optional_param('cols', $this->page->theme->settings->courselistcolumns + 1, PARAM_INT);
+        $columns = course_list::columns($this->page->theme->settings);
 
         $context = context_system::instance();
         $systemcontext = $this->page->bodyid;
 
         $content = '';
-        $hasblocks = $OUTPUT instanceof \theme_gcweb\output\core_renderer && $OUTPUT->page_context()->has_blocks();
-        $hasside = $hasblocks ? ' hasside' : ' noside';
-        $grid = 'cols-' . $columns . $hasside . ' clayout' . $courselistlayout;
+        // The number of cards per row is set in the style sheet, from the Columns setting and the space available.
+        $grid = 'clayout' . $courselistlayout;
 
         switch($courselistlayout) {
             case -3: // Expandable list (name/details).
@@ -206,16 +206,14 @@ class course_renderer extends \core_course_renderer {
             case -1: // Masonry.
                 $header = '<div id="category-course-list">';
                 $header .= '<div class="container-fluid mt-2">';
-                $header .= '<div class="row">';
-                $header .= '<div class="card-columns cols-' . $columns . $hasside . '">';
+                $header .= '<div class="card-columns">';
                 $footer = '</div>';
-                $footer .= '</div>';
                 $footer .= '</div>';
                 $footer .= '</div>';
                 break;
             default: // All others.
                 $header = '<div class="container-fluid mt-2">';
-                $header .= '<div class="card-deck">';
+                $header .= '<div class="row g-4 gcweb-course-grid">';
                 $footer = '</div>';
                 $footer .= '</div>';
                 break;
@@ -292,7 +290,7 @@ class course_renderer extends \core_course_renderer {
             // Course button (e.g. Enrol, More info).
             $courseinfo['coursetitle'] = format_string($course->fullname, false, ['context' => $context]);
             if (empty($this->page->theme->settings->cardbutton)) {
-                $courseinfo['coursetitle'] = '<span class="sr-only">' . $courseinfo['caption'] . '</span>' . $courseinfo['coursetitle'];
+                $courseinfo['coursetitle'] = '<span class="visually-hidden">' . $courseinfo['caption'] . '</span>' . $courseinfo['coursetitle'];
             }
 
             // URL of the course or course info if not enrolled.
@@ -302,7 +300,7 @@ class course_renderer extends \core_course_renderer {
             $courseinfo['courseimage'] = $this->getimgurl($course);
 
             if ($courselistlayout > 0) {
-                $content .= '<div class="col-auto mb-5 ' . $grid . '">';
+                $content .= '<div class="col ' . $grid . '">';
                 if ($columns == 1) {
                     $extraclasses = 'row border';
                 } else {
@@ -334,7 +332,7 @@ class course_renderer extends \core_course_renderer {
                         $content .= '<details>';
                         $content .= '<summary>';
                         $content .= '<h3 class="h4">' . $courseinfo['coursetitle'] . $courseinfo['pixicons'] . '</h3>';
-                        $content .= '<a href="' . $courseinfo['courseurl'] . '" class="btn ' . $this->page->theme->settings->cardbutton . ' pull-right"><span class="fa ' . $courseinfo['playicon'] . '" aria-hidden="true"></span> ' . $courseinfo['caption'] . '</a>';
+                        $content .= '<a href="' . $courseinfo['courseurl'] . '" class="btn ' . $this->page->theme->settings->cardbutton . ' float-end"><span class="fa ' . $courseinfo['playicon'] . '" aria-hidden="true"></span> ' . $courseinfo['caption'] . '</a>';
                         $content .= '</summary>';
                         $content .= $extras;
                         $content .= '</details>';
@@ -401,7 +399,7 @@ class course_renderer extends \core_course_renderer {
                         $content .= '<h3 class="card-title h4 text-white"><a href="' . $courseinfo['courseurl'] . '" class="text-white">' . $courseinfo['coursetitle'] . '</a>' . $courseinfo['pixicons'] . '</h3>';
                     } else {
                         $content .= '<h3 class="card-title h4 text-white">' . $courseinfo['coursetitle'] . $courseinfo['pixicons'] . '</h3>';
-                        $content .= '<a href="' . $courseinfo['courseurl'] . '" class="btn ' . $this->page->theme->settings->cardbutton . ' pull-right"><span class="fa ' . $courseinfo['playicon'] . ' pr-2" aria-hidden="true"></span> ' . $courseinfo['caption'] . ' <span class="sr-only">: ' . $courseinfo['coursetitle'] . '</span></a>';
+                        $content .= '<a href="' . $courseinfo['courseurl'] . '" class="btn ' . $this->page->theme->settings->cardbutton . ' float-end"><span class="fa ' . $courseinfo['playicon'] . ' pe-2" aria-hidden="true"></span> ' . $courseinfo['caption'] . ' <span class="visually-hidden">: ' . $courseinfo['coursetitle'] . '</span></a>';
                     }
                     $content .= $extras;
                     $content .= '</div>';
@@ -710,7 +708,7 @@ class course_renderer extends \core_course_renderer {
                 case 2: // Course name.
                         $cheader = '<h3 class="d-inline h4">';
                         if ($layout == 5) {
-                            $content .= '<span class="fa fa-arrow-circle-right pull-left" aria-hidden="true"></span>';
+                            $content .= '<span class="fa fa-arrow-circle-right float-start" aria-hidden="true"></span>';
                         }
                         if (empty($this->page->theme->settings->cardbutton)) {
                             $cheader .= '<a href="' . $courseinfo['courseurl'] . '">' . $courseinfo['coursetitle'] . '</a>';
@@ -732,7 +730,7 @@ class course_renderer extends \core_course_renderer {
             switch ($courseinfo['cardfooter']) {
                 case 1: // Button.
                         if (!empty($this->page->theme->settings->cardbutton)) {
-                            $cfooter = '<a href="' . $courseinfo['courseurl'] . '" class="btn ' . $this->page->theme->settings->cardbutton . ($columns != 1 ? ' btn-block m-0' : ' mt-3') . '"><span class="fa ' . $courseinfo['playicon'] . ' pr-2" aria-hidden="true"></span> ' . $courseinfo['caption'] . ' <span class="sr-only">: ' . $courseinfo['coursetitle'] . '</span></a>';
+                            $cfooter = '<a href="' . $courseinfo['courseurl'] . '" class="btn ' . $this->page->theme->settings->cardbutton . ($columns != 1 ? ' w-100 m-0' : ' mt-3') . '"><span class="fa ' . $courseinfo['playicon'] . ' pe-2" aria-hidden="true"></span> ' . $courseinfo['caption'] . ' <span class="visually-hidden">: ' . $courseinfo['coursetitle'] . '</span></a>';
                         }
                         break;
                 case 2: // Custom course fields.
@@ -750,7 +748,7 @@ class course_renderer extends \core_course_renderer {
                         break;
                 case 5: // Progress bar/Button combo.
                         if (!empty($this->page->theme->settings->cardbutton)) {
-                            $cfooter = '<a href="' . $courseinfo['courseurl'] . '" class="btn ' . $this->page->theme->settings->cardbutton . ' pull-right"><span class="fa ' . $courseinfo['playicon'] . ' pr-2" aria-hidden="true"></span> ' . $courseinfo['caption'] . ' <span class="sr-only">: ' . $courseinfo['coursetitle'] . '</span></a>';
+                            $cfooter = '<a href="' . $courseinfo['courseurl'] . '" class="btn ' . $this->page->theme->settings->cardbutton . ' float-end"><span class="fa ' . $courseinfo['playicon'] . ' pe-2" aria-hidden="true"></span> ' . $courseinfo['caption'] . ' <span class="visually-hidden">: ' . $courseinfo['coursetitle'] . '</span></a>';
                         }
                         $cfooter .= '<p class="cardprogressbar">' . $courseinfo['progressbar'] . '</p>';
                         break;
@@ -788,7 +786,7 @@ class course_renderer extends \core_course_renderer {
                 $content .= '</div>';
                 $content .= '</div>';
             } else {
-                $content .= '<a href="' . $courseinfo['courseurl'] . '"  aria-hidden="true" tabindex="-1"><div class="card-img" style="background-image: url(' . $courseinfo['courseimage'] . '); padding-top:' . $this->page->theme->settings->cardaspect . ';"></div></a>';
+                $content .= '<a href="' . $courseinfo['courseurl'] . '"  aria-hidden="true" tabindex="-1"><div class="card-img" style="background-image: url(' . $courseinfo['courseimage'] . ');"></div></a>';
             }
         }
 
@@ -843,7 +841,7 @@ class course_renderer extends \core_course_renderer {
         }
 
         if (!empty($this->page->theme->settings->cardbutton)) {
-            $content .= '<a href="' . $courseinfo['courseurl'] . '" class="btn ' . $this->page->theme->settings->cardbutton . ' pull-right"><span class="fa ' . $courseinfo['playicon'] . ' pr-2" aria-hidden="true"></span> ' . $courseinfo['caption'] . ' <span class="sr-only">: ' . $courseinfo['coursetitle'] . '</span></a>';
+            $content .= '<a href="' . $courseinfo['courseurl'] . '" class="btn ' . $this->page->theme->settings->cardbutton . ' float-end"><span class="fa ' . $courseinfo['playicon'] . ' pe-2" aria-hidden="true"></span> ' . $courseinfo['caption'] . ' <span class="visually-hidden">: ' . $courseinfo['coursetitle'] . '</span></a>';
         }
 
         if (!empty($courseinfo['progressbar'])) {
