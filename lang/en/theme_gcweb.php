@@ -171,6 +171,7 @@ $string['filtercoursesbylang_desc'] = 'Courses whose forced language, if set, do
 //
 // User Profile Fields tab (the rest are all built into Moodle).
 //
+$string['moodlenetprofile'] = 'MoodleNet profile ID';
 $string['showprofile_heading'] = 'Select the sections and fields to be displayed when user\'s edit their profile.';
 $string['showprofilesection_desc'] = 'Show the whole section.';
 

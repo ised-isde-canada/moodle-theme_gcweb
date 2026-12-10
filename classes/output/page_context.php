@@ -1,0 +1,474 @@
+<?php
+// This file is part of the GCWeb for Moodle LMS theme for Moodle - https://moodle.org/
+//
+// GCWeb for Moodle LMS is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// GCWeb for Moodle LMS is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+namespace theme_gcweb\output;
+
+use core\context\system as context_system;
+use core\url as moodle_url;
+use moodle_page;
+use stdClass;
+
+/**
+ * Builds the template context shared by the GCWeb layouts and header.
+ *
+ * Replaces framework/settings.php and its $_PAGE global. Values are built once per page.
+ *
+ * @package   theme_gcweb
+ * @copyright 2016-2026 TNG Consulting Inc.
+ * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class page_context {
+    /** @var stdClass The theme_gcweb plugin configuration. */
+    protected stdClass $config;
+
+    /** @var navigation Moodle 5.3 navigation for this page. */
+    protected navigation $navigation;
+
+    /** @var array|null Header context, built on first use. */
+    protected ?array $header = null;
+
+    /** @var array|null Layout context, built on first use. */
+    protected ?array $layout = null;
+
+    /**
+     * Constructor.
+     *
+     * @param moodle_page $page The page being rendered.
+     * @param core_renderer $output The GCWeb core renderer for the page.
+     */
+    public function __construct(
+        /** @var moodle_page The page being rendered. */
+        protected moodle_page $page,
+        /** @var core_renderer The GCWeb core renderer for the page. */
+        protected core_renderer $output,
+    ) {
+        $this->config = get_config('theme_gcweb');
+        $this->navigation = new navigation($page, $output, $this->config);
+    }
+
+    /**
+     * The navigation helper for this page.
+     *
+     * @return navigation
+     */
+    public function navigation(): navigation {
+        return $this->navigation;
+    }
+
+    /**
+     * Context for the GCWeb header template (theme_gcweb/header).
+     *
+     * @return array
+     */
+    public function header(): array {
+        global $CFG, $SITE, $USER;
+
+        if ($this->header !== null) {
+            return $this->header;
+        }
+
+        $hasnavbar = empty($this->page->layout_options['nonavbar']);
+        $this->header = [
+            'output' => $this->output,
+            'wwwroot' => $CFG->wwwroot,
+            'wetboew' => $this->wetboew_url(),
+            'lang' => $this->lang(),
+            'langmenu' => $this->lang_menu(),
+            'sitename' => format_string($SITE->fullname, true,
+                ['context' => context_system::instance(), 'escape' => false]),
+            'showsearch' => $this->show_search(),
+            'searchurl' => (new moodle_url('/course/search.php'))->out(false),
+            'searchsettings' => '',
+            'breadcrumbs' => $this->breadcrumbs(),
+            'userid' => $USER->id,
+            'hasnavbar' => $hasnavbar,
+            'navbar' => $this->output->navbar(),
+            'pageheadingbutton' => $this->output->page_heading_button(),
+            'courseheader' => $this->output->course_header(),
+            'primarynav' => $hasnavbar ? $this->navigation->primary_items() : [],
+            'skiptocourseindex' => $this->navigation->course_index_open(),
+        ] + $this->account_links();
+
+        return $this->header;
+    }
+
+    /**
+     * Context for the columns layout template (theme_gcweb/columns).
+     *
+     * @return array
+     */
+    public function layout(): array {
+        global $CFG;
+
+        if ($this->layout !== null) {
+            return $this->layout;
+        }
+
+        // Keep this order: the head HTML must be built before the blocks add their JavaScript.
+        $standardheadhtml = $this->output->standard_head_html();
+        $courseindex = $this->navigation->course_index();
+        $courseindexopen = $this->navigation->course_index_open();
+        $blocks = $this->blocks();
+        $regionmainsettingsmenu = $this->region_main_settings_menu();
+        $context = context_system::instance();
+
+        $this->layout = [
+            'output' => $this->output,
+            'wwwroot' => $CFG->wwwroot,
+            'wetboew' => $this->wetboew_url(),
+            'lang' => $this->lang(),
+            'langmenu' => $this->lang_menu(),
+            'loggedin' => isloggedin() && !isguestuser(),
+            'standard_head_html' => $standardheadhtml,
+            'htmlattributes' => $this->html_attributes(),
+            'bodyattributes' => $this->body_attributes($courseindex !== ''),
+            'pageheading' => $this->output->pageheading($this->page->title),
+            'pageheadinghidden' => $this->page_heading_hidden(),
+            'pagebutton' => str_replace('singlebutton', 'btn btn-default', $this->output->page_heading_button()),
+            'alerts' => $this->alerts(),
+            'lastmodified' => $this->last_modified(),
+            'regionmainsettingsmenu' => $regionmainsettingsmenu,
+            'hasregionmainsettingsmenu' => !empty($regionmainsettingsmenu),
+            'secondarymoremenu' => $this->navigation->secondary(),
+            'overflow' => $this->navigation->overflow(),
+            'headercontent' => $this->activity_header(),
+            'courseindex' => $courseindex,
+            'courseindexopen' => $courseindexopen,
+            'showproblembutton' => !empty($this->config->showproblem),
+            'problembuttonurl' => $this->problem_button_url(),
+            'showsharebutton' => !empty($this->config->showshare),
+            'showmoodledocs' => !empty($this->config->footershowmoodledocs),
+            'showhomelink' => !empty($this->config->footershowhomelink),
+            'showlogininfo' => !empty($this->config->footershowlogininfo),
+            'footnote' => format_text($this->config->footnote ?? '', FORMAT_HTML, ['noclean' => true, 'context' => $context]),
+            'footertext' => format_text($this->config->footertext ?? '', FORMAT_HTML, ['noclean' => true, 'context' => $context]),
+            'links' => false,
+        ] + $blocks;
+
+        return $this->layout;
+    }
+
+    /**
+     * Whether the page shows blocks beside the main content.
+     *
+     * @return bool
+     */
+    public function has_blocks(): bool {
+        if ($this->layout !== null) {
+            return !empty($this->layout['hasblocks']);
+        }
+        return !empty($this->blocks()['hasblocks']);
+    }
+
+    /**
+     * URL of the vendored WET-BOEW framework folder.
+     *
+     * @return string
+     */
+    protected function wetboew_url(): string {
+        return (new moodle_url('/theme/' . $this->page->theme->name . '/framework'))->out(false);
+    }
+
+    /**
+     * Two-letter language code. WET-BOEW expects "en" or "fr", not "fr_ca".
+     *
+     * @return string
+     */
+    protected function lang(): string {
+        return strtolower(substr(current_language(), 0, 2));
+    }
+
+    /**
+     * WET language toggle links, or an empty string when the toggle is not available.
+     *
+     * @return string
+     */
+    protected function lang_menu(): string {
+        global $CFG;
+
+        // Language switching is not available after a form POST.
+        $ispost = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+        if (empty($CFG->langmenu) || $ispost
+                || (isset($this->page->layout_options['langmenu']) && !$this->page->layout_options['langmenu'])) {
+            return '';
+        }
+        return $this->output->wet_lang_menu();
+    }
+
+    /**
+     * Whether to show the WET search box.
+     *
+     * @return bool
+     */
+    protected function show_search(): bool {
+        global $CFG;
+        return !empty($this->config->showsearch) && empty($this->page->layout_options['nosearch'])
+            && (!empty($CFG->enableglobalsearch) || has_capability('moodle/search:query', context_system::instance()));
+    }
+
+    /**
+     * Breadcrumb HTML, or an empty string on the home page unless the theme shows them there.
+     *
+     * @return string
+     */
+    protected function breadcrumbs(): string {
+        if ($this->page->pagetype == 'site-index' && empty($this->config->showhomebreadcrumbs)) {
+            return '';
+        }
+        return $this->output->navbar();
+    }
+
+    /**
+     * Sign-on, sign-out, register and account settings links for the header.
+     *
+     * @return array
+     */
+    protected function account_links(): array {
+        global $CFG, $USER;
+
+        $links = [
+            'loggedin' => isloggedin() && !isguestuser(),
+            'showaccountsettings' => false,
+            'accountsettingsurl' => '',
+            'signouturl' => '',
+            'showregister' => false,
+            'registerurl' => '',
+            'signonurl' => '',
+        ];
+
+        if ($links['loggedin']) {
+            if ($this->page->pagetype != 'login-logout') {
+                $alternatelogouturl = $this->config->alternatelogouturl ?? '';
+                if ($USER->auth == 'oauth2' && !empty($alternatelogouturl)) {
+                    $links['signouturl'] = (new moodle_url($alternatelogouturl))->out(false);
+                } else {
+                    $params = empty($this->config->confirmlogout) ? ['sesskey' => sesskey()] : [];
+                    $links['signouturl'] = (new moodle_url('/login/logout.php', $params))->out(false);
+                }
+            }
+            $links['showaccountsettings'] = !empty($this->config->showaccountsettings);
+            if (has_capability('moodle/user:editownprofile', context_system::instance())) {
+                $links['accountsettingsurl'] = (new moodle_url('/user/profile.php'))->out(false);
+            }
+            return $links;
+        }
+
+        require_once($CFG->libdir . '/authlib.php');
+        $links['showregister'] = !empty($this->config->showregister)
+            && (empty($CFG->authpreventaccountcreation) || signup_is_enabled())
+            && $this->page->pagetype != 'login-signup';
+        if ($links['showregister']) {
+            $url = empty($this->config->alternateregisterurl) ? '/login/signup.php' : $this->config->alternateregisterurl;
+            $links['registerurl'] = (new moodle_url($url))->out(false);
+        }
+        if (!empty($this->config->showsignon) && $this->page->pagetype != 'login-index') {
+            $url = empty($CFG->alternateloginurl) ? '/login/index.php' : $CFG->alternateloginurl;
+            $links['signonurl'] = (new moodle_url($url))->out(false);
+        }
+        return $links;
+    }
+
+    /**
+     * HTML tag attributes, with a two-letter lang code and no xml:lang, for WET-BOEW.
+     *
+     * @return string
+     */
+    protected function html_attributes(): string {
+        $attributes = $this->output->htmlattributes();
+        $attributes = preg_replace('/\s*xml:lang="[^"]*"/', '', $attributes);
+        return preg_replace_callback('/\blang="([^"]*)"/', fn($match) => 'lang="' . substr($match[1], 0, 2) . '"', $attributes);
+    }
+
+    /**
+     * BODY tag attributes.
+     *
+     * @param bool $hascourseindex Whether the page has a course index.
+     * @return string
+     */
+    protected function body_attributes(bool $hascourseindex): string {
+        $classes = [];
+        if (($this->config->courselistlayout ?? '') == 'card') {
+            $classes[] = 'coursecardview';
+        }
+        if (!empty($this->config->sitetype)) {
+            $classes[] = $this->config->sitetype;
+        }
+        if ($hascourseindex) {
+            $classes[] = 'gcweb-has-courseindex';
+        }
+        return $this->output->body_attributes($classes);
+    }
+
+    /**
+     * Extra attributes for the H1 heading. Hides the heading on the home page if the theme says so.
+     *
+     * @return string
+     */
+    protected function page_heading_hidden(): string {
+        if ($this->page->pagetype == 'site-index' && empty($this->config->showhometitle)) {
+            return ' property="name" class="wb-inv"';
+        }
+        return '';
+    }
+
+    /**
+     * Site-wide alerts set in the theme settings.
+     *
+     * @return string
+     */
+    protected function alerts(): string {
+        $alerts = '';
+        for ($cnt = 1; $cnt <= 4; $cnt++) {
+            if (empty($this->config->{"alert{$cnt}enable"})) {
+                continue;
+            }
+            // Skip alerts the user has closed.
+            if (($_COOKIE['gcwebalert-' . $cnt] ?? '') === 'closed') {
+                continue;
+            }
+            $alerts .= '<section class="alert alert-' . s($this->config->{"alert{$cnt}type"} ?? 'info') . '">';
+            if (!empty($this->config->{"alert{$cnt}title"})) {
+                $alerts .= '<h2>' . $this->config->{"alert{$cnt}title"} . '</h2>';
+            }
+            $alerts .= '<p>' . ($this->config->{"alert{$cnt}text"} ?? '') . '</p>';
+            $alerts .= '</section>';
+        }
+        if (!empty($this->config->alertiedetectenable)) {
+            $alerts .= $this->ie_detect_alert();
+        }
+        if ($alerts === '') {
+            return '';
+        }
+        $alerts = format_text($alerts, FORMAT_HTML, ['noclean' => true, 'context' => context_system::instance()]);
+        return '<div class="gcwebalerts">' . $alerts . '</div>';
+    }
+
+    /**
+     * Alert shown only to Internet Explorer users.
+     *
+     * @return string
+     */
+    protected function ie_detect_alert(): string {
+        $alert = '<section class="alert alert-' . s($this->config->alertiedetecttype ?? 'warning') . '">'
+            . '<h2>' . get_string('iedetect_heading', 'theme_gcweb') . '</h2>'
+            . '<p>' . get_string('iedetect_message', 'theme_gcweb') . '</p>'
+            . '</section>';
+        return '<div class="unsupported-browser"></div>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var d = document.querySelector(".unsupported-browser");
+        if (d && /Trident\/|MSIE/.test(window.navigator.userAgent)) {
+            d.innerHTML = ' . json_encode($alert) . ';
+        }
+    });
+</script>';
+    }
+
+    /**
+     * Date shown in the WET "Date modified" footer line (YYYY-MM-DD).
+     *
+     * Course pages use the course start date. Site pages use the page's last edit.
+     * Other pages use the Moodle release date.
+     *
+     * @return string
+     */
+    protected function last_modified(): string {
+        global $CFG, $DB;
+
+        $course = $this->page->course;
+        if (!empty($course->startdate)) {
+            return date('Y-m-d', $course->startdate);
+        }
+        $cm = $this->page->cm;
+        if ($cm) {
+            if ($cm->modname == 'page') {
+                $timemodified = $DB->get_field('page', 'timemodified', ['id' => $cm->instance]);
+                if ($timemodified) {
+                    return date('Y-m-d', $timemodified);
+                }
+            } else if (!empty($course->timemodified)) {
+                return date('Y-m-d', $course->timemodified);
+            }
+        }
+        $version = (string) intval($CFG->version);
+        return substr($version, 0, 4) . '-' . substr($version, 4, 2) . '-' . substr($version, 6, 2);
+    }
+
+    /**
+     * Settings menu shown in the main region. Not shown when the secondary navigation already has the settings.
+     *
+     * @return string
+     */
+    protected function region_main_settings_menu(): string {
+        if ($this->page->include_region_main_settings_in_header_actions() || $this->page->has_secondary_navigation()) {
+            return '';
+        }
+        return (string) $this->output->region_main_settings_menu();
+    }
+
+    /**
+     * Activity header (title, completion, description) for activity pages.
+     *
+     * @return array|false
+     */
+    protected function activity_header(): array|false {
+        if (!empty($this->page->layout_options['noactivityheader'])) {
+            return false;
+        }
+        return $this->page->activityheader->export_for_template($this->output) ?: false;
+    }
+
+    /**
+     * "Report a problem" button URL, or an empty string to use the built-in form.
+     *
+     * @return string
+     */
+    protected function problem_button_url(): string {
+        $url = format_string($this->config->problembuttonurl ?? '');
+        return $url === '' ? '' : (new moodle_url($url))->out(false);
+    }
+
+    /**
+     * Block regions and the add block button.
+     *
+     * @return array
+     */
+    protected function blocks(): array {
+        $addblockbutton = $this->output->addblockbutton('side-pre');
+
+        $contentpre = $this->page->blocks->region_has_content('content-pre', $this->output)
+            ? $this->output->blocks('content-pre') : '';
+        $contentpost = $this->page->blocks->region_has_content('content-post', $this->output)
+            ? $this->output->blocks('content-post') : '';
+
+        $sidepre = $this->output->blocks('side-pre');
+        $hassidepre = strpos($sidepre, 'data-block=') !== false;
+        $sidepost = $this->output->blocks('side-post');
+        $hassidepost = empty($this->page->layout_options['noblocks'])
+            && $this->page->blocks->region_has_content('side-post', $this->output);
+
+        return [
+            'addblockbutton' => $addblockbutton,
+            'contentpreblocks' => $contentpre,
+            'contentpostblocks' => $contentpost,
+            'sidepreblocks' => $sidepre,
+            'sidepostblocks' => $sidepost,
+            'haspreblocks' => $hassidepre,
+            'haspostblocks' => $hassidepost,
+            'hasblocks' => $hassidepre || $hassidepost || $addblockbutton !== '',
+        ];
+    }
+}

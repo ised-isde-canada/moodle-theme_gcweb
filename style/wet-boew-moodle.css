@@ -131,7 +131,6 @@ a:not([class]):focus {
 }
 a.btn-secondary:focus,
 #sm-pnl a:focus,
-#nav-drawer a:focus,
 .form-control:focus,
 .dropdown-toggle:focus {
     outline: -webkit-focus-ring-color auto 1px;
@@ -1418,51 +1417,88 @@ a.btn-secondary:focus {
     border: none;
 }
 
-/* Side Navigation Drawer. */
+/* Course index: a column beside the content on large screens, an overlay on small screens. */
 
-#nav-drawer,
-#nav-drawer .list-group-item {
-    background-color: #26374a;
-    color: #aaa;
+/* The course index needs JavaScript. Without it, the course page still lists every section and activity. */
+.no-js #gcweb-courseindex,
+.no-js .gcweb-courseindex-toggle {
+    display: none;
 }
-#nav-drawer .list-group {
-    padding: 15px 0;
+#gcweb-courseindex .drawer.drawer-left {
+    background-color: #fff;
+    border-right: 1px solid #ccc;
 }
-#nav-drawer .list-group-item.active {
-    border: none;
-    color: #fff;
+#gcweb-courseindex .drawerheadertop {
+    height: auto;
+    min-height: 3rem;
+    padding: 0.5rem 0.5rem 0.5rem 0.75rem;
 }
-#nav-drawer .list-group:not(:last-child) {
-    border-bottom: white 1px solid;
+#page.show-drawer-left .gcweb-courseindex-toggle {
+    display: none;
 }
+.gcweb-courseindex-toggle {
+    margin-bottom: 1rem;
+}
+@media (max-width: 991.98px) {
+    /* The drawer is an overlay here, so its column takes no space. */
+    #gcweb-courseindex {
+        flex: 0 0 0;
+        width: 0;
+        padding: 0;
+    }
+    /* GCWeb has no fixed top navbar, so the drawer uses the full height of the screen. */
+    #gcweb-courseindex .drawer.drawer-left {
+        top: 0;
+        height: 100vh;
+        z-index: 1050;
+    }
+}
+@media (min-width: 992px) {
+    #gcweb-courseindex {
+        flex: 0 0 300px;
+        max-width: 300px;
+        padding-right: 15px;
+    }
+    #page:not(.show-drawer-left) #gcweb-courseindex {
+        display: none;
+    }
+    /* Override the fixed and anchored drawer positions from Boost: here the drawer sits in its column. */
+    #gcweb-courseindex .drawer.drawer-left {
+        position: sticky;
+        top: 0;
+        left: auto;
+        right: auto;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        max-height: 100vh;
+        padding-bottom: 0;
+        overflow: visible;
+        visibility: visible;
+        transform: none !important;
+        transition: none;
+        z-index: 1;
+    }
+    #gcweb-courseindex .drawer.drawer-left .drawercontent {
+        flex-basis: auto;
+        overflow-y: auto;
+    }
+}
+@media print {
+    #gcweb-courseindex,
+    .gcweb-courseindex-toggle {
+        display: none;
+    }
+}
+
 [data-region='drawer'] {
     padding: 20px 10px;
 }
 
-#nav-drawer a {
-    border: none;
-    margin: 1px;
-}
-
-/* Courses home link. */
-[data-key='coursehome'].list-group-item {
-    background-color: white !important;
-    margin-bottom: 20px !important;
-    color: black !important;
-    padding-left: 0px !important;
-}
-/* My Courses link. */
-[data-parent-key='mycourses'].list-group-item {
-    padding-left: 3.5rem !important;
-}
 /* Space between icon and link. */
 .media-left,
 .media > .pull-left {
     padding-right: 0;
-}
-/* Icon size. */
-#nav-drawer nav.list-group .list-group-item .icon {
-    font-size: 20px;
 }
 
 /* Fix font size for custom select dropdown lists */

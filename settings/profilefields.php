@@ -33,7 +33,7 @@ $profilefieldsections = ['pictureofuser', 'additionalnames', 'interests', 'optio
 
 // List of user profile fields that we can show or hide.
 $profilefields[] = 'emaildisplay';
-if ($CFG->branch >= 311) {
+if (empty($CFG->branch) || $CFG->branch >= 311) {
     $profilefields[] = 'moodlenetprofile';
 }
 $profilefields[] = 'city';
@@ -48,7 +48,7 @@ $profilefields[] = 'additionalnames';
 $profilefields[] = 'interests';
 // Optional section.
 $profilefields[] = 'optional';
-if ($CFG->branch < 311) {
+if (!empty($CFG->branch) && $CFG->branch < 311) {
     $profilefields[] = 'webpage';
     $profilefields[] = 'icqnumber';
     $profilefields[] = 'skypeid';
@@ -63,11 +63,11 @@ $profilefields[] = 'phone1';
 $profilefields[] = 'phone2';
 $profilefields[] = 'address';
 
-// If first time, initialize this tab's settings with defaults.
-// Default for all User Profile fields and sections is to show.
-if (empty(get_config($themename, 'init')) || (is_siteadmin() && optional_param('resettheme', 0, PARAM_INT) == 1)) {
+// Initialize missing settings with defaults, or reset all settings when requested.
+if (empty(get_config($themename, 'init')) || $resettheme) {
+    // Default for all User Profile fields and sections is to show.
     foreach ($profilefields as $field) {
-        set_config('showprofile' . $field , '1', $themename);
+        $setdefault('showprofile' . $field, '1');
     }
 }
 
@@ -104,7 +104,7 @@ foreach ($profilefields as $field) {
         $description = '';
     }
     $name = $themename . '/showprofile' . $field;
-    $title = get_string($field, ($field != 'moodlenetprofile' ? 'moodle' : 'user'));
+    $title = get_string($field, ($field != 'moodlenetprofile' ? 'moodle' : $themename));
     $setting = new admin_setting_configcheckbox($name, $title, $description, $default);
     $setting->set_updatedcallback('theme_reset_all_caches');
     $page->add($setting);

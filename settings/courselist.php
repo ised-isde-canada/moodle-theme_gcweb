@@ -27,19 +27,19 @@ defined('MOODLE_INTERNAL') || die;
 // Course listing settings.
 $page = new admin_settingpage($themename . '_courselists', get_string('courselistsettings', 'theme_gcweb'));
 
-// If first time, initialize this tab's settings with defaults.
-if (empty(get_config($themename, 'init')) || (is_siteadmin() && optional_param('resettheme', 0, PARAM_INT) == 1)) {
-    set_config('courselistlayout', 1, $themename); // Cards.
-    set_config('filtercoursesbylang', '0', $themename); // No.
-    set_config('wraprecentlyaccessedcourses', 0, $themename); // Don't wrap the Dashboard's Recently Accessed Courses list.
-    set_config('courselistcolumns', 2, $themename); // 3 columns (0 based array).
-    set_config('cardsummary', 1, $themename); // Show card summary.
-    set_config('cardcustomfields', 1, $themename); // Show card custom fields.
-    set_config('cardcontacts', 1, $themename); // Show card contacts (e.g. teachers).
-    set_config('cardaspect', '66.6%', $themename); // Card course 3:2 image aspect ratio.
-    set_config('cardimage', 1, $themename); // Show card course image.
-    set_config('cardbutton', '0', $themename); // No course button.
-    set_config('filtertag', '', $themename); // No filtering of course list.
+// Initialize missing settings with defaults, or reset all settings when requested.
+if (empty(get_config($themename, 'init')) || $resettheme) {
+    $setdefault('courselistlayout', 1); // Cards.
+    $setdefault('filtercoursesbylang', '0'); // No.
+    $setdefault('wraprecentlyaccessedcourses', 0); // Don't wrap the Dashboard's Recently Accessed Courses list.
+    $setdefault('courselistcolumns', 2); // 3 columns (0 based array).
+    $setdefault('cardsummary', 1); // Show card summary.
+    $setdefault('cardcustomfields', 1); // Show card custom fields.
+    $setdefault('cardcontacts', 1); // Show card contacts (e.g. teachers).
+    $setdefault('cardaspect', '66.6%'); // Card course 3:2 image aspect ratio.
+    $setdefault('cardimage', 1); // Show card course image.
+    $setdefault('cardbutton', '0'); // No course button.
+    $setdefault('filtertag', ''); // No filtering of course list.
 }
 
 // Course List Display Styles

@@ -1,0 +1,189 @@
+<?php
+// This file is part of the GCWeb for Moodle LMS theme for Moodle - https://moodle.org/
+//
+// GCWeb for Moodle LMS is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// GCWeb for Moodle LMS is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+namespace theme_gcweb\output;
+
+use core\context\course as context_course;
+use core\navigation\output\more_menu;
+use core\output\renderer_base;
+use core\output\select_menu;
+use moodle_page;
+use stdClass;
+
+/**
+ * Moodle 5.3 navigation (primary, secondary, course index) for the GCWeb layouts.
+ *
+ * Replaces the flat navigation drawer that was removed in Moodle 4.0.
+ *
+ * @package   theme_gcweb
+ * @copyright 2016-2026 TNG Consulting Inc.
+ * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class navigation {
+    /** @var string User preference that stores whether the course index is open. Registered by theme_boost. */
+    public const COURSEINDEX_PREFERENCE = 'drawer-open-index';
+
+    /**
+     * Primary navigation keys that can be hidden on course pages, by theme setting.
+     *
+     * The settings keep their legacy "coursenavdrawer" names so saved values carry over from Moodle 3.x.
+     */
+    protected const COURSE_PRIMARY_ITEMS = [
+        'coursenavdrawersitehome' => 'home',
+        'coursenavdrawermyhome' => 'myhome',
+        'coursenavdrawermycourses' => 'mycourses',
+        'coursenavdrawercalendar' => 'calendar',
+    ];
+
+    /** @var string|null Cached course index HTML. */
+    protected ?string $courseindex = null;
+
+    /**
+     * Constructor.
+     *
+     * @param moodle_page $page The page being rendered.
+     * @param renderer_base $output The renderer for the page.
+     * @param stdClass $config The theme_gcweb plugin configuration.
+     */
+    public function __construct(
+        /** @var moodle_page The page being rendered. */
+        protected moodle_page $page,
+        /** @var renderer_base The renderer for the page. */
+        protected renderer_base $output,
+        /** @var stdClass The theme_gcweb plugin configuration. */
+        protected stdClass $config,
+    ) {
+    }
+
+    /**
+     * Primary navigation items (Home, Dashboard, My courses, Site administration) for the WET menu.
+     *
+     * Custom menu items are not included because the WET menu already renders them.
+     *
+     * @return array List of items in the format used by the core/custom_menu_item template.
+     */
+    public function primary_items(): array {
+        $primary = new primary_navigation($this->page);
+        $items = $primary->get_items();
+
+        $hidden = $this->hidden_primary_keys();
+        $items = array_values(array_filter($items, fn(array $item): bool => !in_array($item['key'] ?? '', $hidden, true)));
+
+        // Drop dividers left at the start or end of the list after filtering.
+        while ($items && !empty(reset($items)['divider'])) {
+            array_shift($items);
+        }
+        while ($items && !empty(end($items)['divider'])) {
+            array_pop($items);
+        }
+        return $items;
+    }
+
+    /**
+     * Primary navigation keys hidden on this page by the course navigation settings.
+     *
+     * @return string[]
+     */
+    protected function hidden_primary_keys(): array {
+        if (!in_array($this->page->pagelayout, ['course', 'incourse'], true)) {
+            return [];
+        }
+        $hidden = [];
+        foreach (self::COURSE_PRIMARY_ITEMS as $setting => $key) {
+            if (empty($this->config->$setting)) {
+                $hidden[] = $key;
+            }
+        }
+        return $hidden;
+    }
+
+    /**
+     * Secondary navigation (course and activity tabs) exported for the core/moremenu template.
+     *
+     * @return array|false False if the page has no secondary navigation.
+     */
+    public function secondary(): array|false {
+        if (!$this->page->has_secondary_navigation()) {
+            return false;
+        }
+        if (in_array($this->page->pagelayout, ['course', 'incourse'], true) && empty($this->config->coursenavdrawercontentbank)) {
+            $contentbank = $this->page->secondarynav->find('contentbank', null);
+            if ($contentbank) {
+                $contentbank->remove();
+            }
+        }
+        $tablist = $this->page->has_tablist_secondary_navigation();
+        $moremenu = new more_menu($this->page->secondarynav, 'nav-tabs', true, $tablist);
+        return $moremenu->export_for_template($this->output) ?: false;
+    }
+
+    /**
+     * Tertiary navigation selector shown when the secondary navigation has an overflow menu.
+     *
+     * @return array|false
+     */
+    public function overflow(): array|false {
+        if (!$this->page->has_secondary_navigation()) {
+            return false;
+        }
+        $overflowdata = $this->page->secondarynav->get_overflow_menu_data();
+        if ($overflowdata === null) {
+            return false;
+        }
+        $selectmenu = new select_menu('tertiarynavigation', $overflowdata->urls, $overflowdata->selected);
+        $selectmenu->set_label($overflowdata->label, $overflowdata->labelattributes);
+        return $selectmenu->export_for_template($this->output);
+    }
+
+    /**
+     * Course index HTML, or an empty string if this user should not see it on this page.
+     *
+     * When the "shownavdrawer" setting is off, only users who can update the course see the course index.
+     *
+     * @return string
+     */
+    public function course_index(): string {
+        if ($this->courseindex !== null) {
+            return $this->courseindex;
+        }
+        $this->courseindex = '';
+        if (!isloggedin() || isguestuser()) {
+            return '';
+        }
+        $course = $this->page->course;
+        if (empty($this->config->shownavdrawer) && $course->id != SITEID
+                && !has_capability('moodle/course:update', context_course::instance($course->id))) {
+            return '';
+        }
+        global $CFG;
+        require_once($CFG->dirroot . '/course/lib.php');
+        $this->courseindex = core_course_drawer();
+        return $this->courseindex;
+    }
+
+    /**
+     * Whether the course index starts open. Uses the user's saved choice, or the "navdraweropen" setting.
+     *
+     * @return bool
+     */
+    public function course_index_open(): bool {
+        if ($this->course_index() === '') {
+            return false;
+        }
+        // Same comparison as theme_boost: the drawer JavaScript saves the preference as a boolean.
+        return get_user_preferences(self::COURSEINDEX_PREFERENCE, !empty($this->config->navdraweropen)) == true;
+    }
+}

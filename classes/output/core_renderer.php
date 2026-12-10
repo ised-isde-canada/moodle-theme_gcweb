@@ -51,6 +51,9 @@ defined('MOODLE_INTERNAL') || die;
 
 class core_renderer extends \theme_boost\output\core_renderer {
 
+    /** @var page_context|null The GCWeb template context for this page. */
+    protected ?page_context $pagecontext = null;
+
     /**
      * Returns '' which removes the default Moodle behaviour. We will deal with the language menu in a different way.
      * @return string empty string
@@ -98,39 +101,56 @@ class core_renderer extends \theme_boost\output\core_renderer {
         return $this->context_header_settings_menu();
     }
 
+    /**
+     * The GCWeb template context for this page, built once and shared by the layout and header.
+     *
+     * @return page_context
+     */
+    public function page_context(): page_context {
+        if ($this->pagecontext === null) {
+            $this->pagecontext = new page_context($this->page, $this);
+        }
+        return $this->pagecontext;
+    }
+
+    /**
+     * Standard head HTML, with the formatted "Additional HTML" head content and GCWeb user menu styles.
+     *
+     * @return string
+     */
+    public function standard_head_html() {
+        global $CFG;
+
+        $config = get_config('theme_gcweb');
+        // Hide user menu links with CSS, as set in the theme settings.
+        $extracss = '';
+        if (empty($config->showumprofilelink)) {
+            $extracss .= '#action-menu-1-menubar a[data-title="profile,moodle"] {display:none!important;}';
+        }
+        if (empty($config->showumlogoutlink)) {
+            $extracss .= '#action-menu-1-menubar a[data-title="logout,moodle"] {display:none!important;}';
+        }
+        if ($extracss !== '') {
+            $extracss = '<style>' . $extracss . '</style>';
+        }
+
+        $additionalhtmlhead = $CFG->additionalhtmlhead;
+        $CFG->additionalhtmlhead = format_text($additionalhtmlhead . $extracss, FORMAT_HTML,
+            ['noclean' => true, 'context' => $this->page->context]);
+        $output = parent::standard_head_html();
+        $CFG->additionalhtmlhead = $additionalhtmlhead;
+
+        // The layout's head template already sets the character set.
+        return str_replace('<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />', '', $output);
+    }
+
+    /**
+     * GCWeb page header: WET banner, application bar, main menu and breadcrumbs.
+     *
+     * @return string
+     */
     public function full_header() {
-        global $CFG, $_PAGE, $OUTPUT, $USER;
-
-        $header = new stdClass();
-        $header->output = $OUTPUT;
-        $header->langmenu = $_PAGE['langmenu'];
-        $header->wetboew = $_PAGE['themewww'] . '/framework';
-        $header->wwwroot = $CFG->wwwroot;
-        $header->lang = strtolower(substr(current_language(), 0, 2));
-        $header->showsearch = $_PAGE['showsearch'];
-        $header->searchurl = $_PAGE['searchurl'];
-        $header->searchsettings = $_PAGE['searchsettings'];
-        $header->sitename = $_PAGE['sitename'];
-        $header->navdraweropen = $_PAGE['navdraweropen'];
-        $header->showaccountsettings = $_PAGE['showaccountsettings'];
-        $header->loggedin = $_PAGE['loggedin'];
-        $header->showregister = $_PAGE['showregister'];
-        $header->registerurl = $_PAGE['registerurl'];
-        $header->signonurl = $_PAGE['signonurl'];
-        $header->accountsettingsurl = $_PAGE['accountsettingsurl'];
-        $header->signouturl = $_PAGE['signouturl'];
-        $header->breadcrumbs = $_PAGE['breadcrumbs'];
-        $header->userid = $USER->id;
-
-        $header->hasnavbar = empty($this->page->layout_options['nonavbar']);
-        $header->navbar = $this->navbar();
-        $header->pageheadingbutton = $this->page_heading_button();
-        $header->courseheader = $this->course_header();
-
-        /* If secondary nav */
-        $header->skiptosectnav = $_PAGE['skiptosectnav'];
-
-        return $this->render_from_template('theme_gcweb/header', $header);
+        return $this->render_from_template('theme_gcweb/header', $this->page_context()->header());
     }
 
     /**
@@ -176,7 +196,6 @@ class core_renderer extends \theme_boost\output\core_renderer {
     public function pageheading($title) {
         global $DB, $COURSE, $USER;
 
-        $_PAGE['hometitle'] = $title;
         $mode = optional_param('mode', '', PARAM_ALPHA);
         if (!isguestuser() && isloggedin()) {
             $profilefullname = ' (' . $USER->firstname . ' ' . $USER->lastname . ')';
@@ -448,7 +467,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
      * @param moodle_url $url The URL + params to send through when clicking the button
      * @return string HTML the button
      */
-    public function edit_button(moodle_url $url) {
+    public function edit_button(moodle_url $url, string $method = 'post') {
         $url->param('sesskey', sesskey());
         if ($this->page->user_is_editing()) {
             $url->param('edit', 'off');
@@ -532,7 +551,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
         global $CFG;
         $additionalhtmltopofbody = $CFG->additionalhtmltopofbody;
         $CFG->additionalhtmltopofbody = format_text($CFG->additionalhtmltopofbody,
-                FORMAT_HTML, ['noclean' => true, $this->page->context]);
+                FORMAT_HTML, ['noclean' => true, 'context' => $this->page->context]);
         $output = parent::standard_top_of_body_html();
         $CFG->additionalhtmltopofbody = $additionalhtmltopofbody;
         return $output;

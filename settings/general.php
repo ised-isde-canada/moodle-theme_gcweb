@@ -27,16 +27,16 @@ defined('MOODLE_INTERNAL') || die;
 // General settings.
 $page = new admin_settingpage($themename . '_general', get_string('generalsettings', 'theme_boost'));
 
-// If first time, initialize this tab's settings with defaults.
-if (empty(get_config($themename, 'init')) || (is_siteadmin() && optional_param('resettheme', 0, PARAM_INT) == 1)) {
-    set_config('hidelocallogin', 0, $themename); // Yes.
-    set_config('confirmlogout', 0, $themename); // No.
-    set_config('showhometitle', 1, $themename); // Yes.
-    set_config('hometitle', '', $themename); // Home.
-    set_config('titlesitename', 0, $themename); // No.
-    set_config('hidefrontpagelinkstopages', 0, $themename); // No.
-    set_config('hideconditionallyhidden', 0, $themename); // No.
-    set_config('wraprecentlyaccessedcourses', 0, $themename); // No.
+// Initialize missing settings with defaults, or reset all settings when requested.
+if (empty(get_config($themename, 'init')) || $resettheme) {
+    $setdefault('hidelocallogin', 0); // Yes.
+    $setdefault('confirmlogout', 0); // No.
+    $setdefault('showhometitle', 1); // Yes.
+    $setdefault('hometitle', ''); // Home.
+    $setdefault('titlesitename', 0); // No.
+    $setdefault('hidefrontpagelinkstopages', 0); // No.
+    $setdefault('hideconditionallyhidden', 0); // No.
+    $setdefault('wraprecentlyaccessedcourses', 0); // No.
 }
 
 // Hide local login form on login page.

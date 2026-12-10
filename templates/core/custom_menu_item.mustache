@@ -28,7 +28,7 @@
     <ul class="sm list-unstyled" role="menu">
         {{#children}}
             {{^divider}}
-                <li role="presentation"><a role="menuitem" href="{{{url}}}" {{#title}}title="{{{title}}}"{{/title}}>{{{text}}}</a></li>
+                <li role="presentation"><a role="menuitem" href="{{{url}}}" {{#title}}title="{{{title}}}"{{/title}}{{#isactive}} aria-current="page"{{/isactive}}>{{{text}}}</a></li>
             {{/divider}}
             {{#divider}}
                 <li role="presentation"><div class="dropdown-divider" role="presentation"></div></li>
@@ -39,7 +39,7 @@
 {{/haschildren}}
 {{^haschildren}}
 <li role="presentation">
-    <a class="item" href="{{{url}}}" {{#title}}title="{{{title}}}"{{/title}} role="menuitem">{{{text}}}</a>
+    <a class="item" href="{{{url}}}" {{#title}}title="{{{title}}}"{{/title}} role="menuitem"{{#isactive}} aria-current="page"{{/isactive}}>{{{text}}}</a>
 </li>
 {{/haschildren}}
 {{/divider}}

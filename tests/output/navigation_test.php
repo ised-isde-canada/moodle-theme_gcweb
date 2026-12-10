@@ -1,0 +1,154 @@
+<?php
+// This file is part of the GCWeb for Moodle LMS theme for Moodle - https://moodle.org/
+//
+// GCWeb for Moodle LMS is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// GCWeb for Moodle LMS is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+namespace theme_gcweb\output;
+
+/**
+ * Tests for the GCWeb navigation and page context.
+ *
+ * @package   theme_gcweb
+ * @copyright 2026 TNG Consulting Inc.
+ * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+#[\PHPUnit\Framework\Attributes\CoversClass(navigation::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(page_context::class)]
+final class navigation_test extends \advanced_testcase {
+    /**
+     * Set up the global page for a course page, or a site page if no course is given, using the GCWeb theme.
+     *
+     * The global page is used because core_course_drawer() reads it.
+     *
+     * @param \stdClass|null $course The course, or null for a site page.
+     * @param string $layout The page layout.
+     * @return core_renderer The GCWeb core renderer for the page.
+     */
+    protected function setup_page(?\stdClass $course, string $layout): core_renderer {
+        global $PAGE;
+
+        $PAGE = new \moodle_page();
+        if ($course) {
+            $PAGE->set_url('/course/view.php', ['id' => $course->id]);
+            $PAGE->set_course($course);
+        } else {
+            $PAGE->set_url('/user/profile.php');
+            $PAGE->set_context(\core\context\system::instance());
+        }
+        $PAGE->set_pagelayout($layout);
+        $PAGE->force_theme('gcweb');
+        // Ask for the web renderer: in CLI, Moodle would return its CLI renderer.
+        return $PAGE->get_renderer('core', null, RENDERER_TARGET_GENERAL);
+    }
+
+    /**
+     * Build the navigation helper for the current global page.
+     *
+     * @param core_renderer $output The GCWeb core renderer for the page.
+     * @return navigation
+     */
+    protected function navigation(core_renderer $output): navigation {
+        global $PAGE;
+        return new navigation($PAGE, $output, get_config('theme_gcweb'));
+    }
+
+    /**
+     * The course navigation settings hide primary navigation items on course pages only.
+     */
+    public function test_primary_items_hidden_on_course_pages(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        set_config('enablemycourses', 1);
+        set_config('coursenavdrawermyhome', 0, 'theme_gcweb');
+        set_config('coursenavdrawermycourses', 1, 'theme_gcweb');
+        $course = $this->getDataGenerator()->create_course();
+
+        $sitekeys = array_column($this->navigation($this->setup_page(null, 'standard'))->primary_items(), 'key');
+        $this->assertContains('myhome', $sitekeys);
+        $this->assertContains('mycourses', $sitekeys);
+
+        $items = $this->navigation($this->setup_page($course, 'course'))->primary_items();
+        $coursekeys = array_column($items, 'key');
+        $this->assertNotContains('myhome', $coursekeys);
+        $this->assertContains('mycourses', $coursekeys);
+        $this->assertEmpty(reset($items)['divider'] ?? false);
+        $this->assertEmpty(end($items)['divider'] ?? false);
+    }
+
+    /**
+     * When "shownavdrawer" is off, only users who can update the course see the course index.
+     */
+    public function test_course_index_visibility(): void {
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $student = $generator->create_and_enrol($course, 'student');
+        $teacher = $generator->create_and_enrol($course, 'editingteacher');
+
+        set_config('shownavdrawer', 0, 'theme_gcweb');
+        $this->setUser($student);
+        $this->assertSame('', $this->navigation($this->setup_page($course, 'course'))->course_index());
+        $this->setUser($teacher);
+        $this->assertNotSame('', $this->navigation($this->setup_page($course, 'course'))->course_index());
+
+        set_config('shownavdrawer', 1, 'theme_gcweb');
+        $this->setUser($student);
+        $this->assertNotSame('', $this->navigation($this->setup_page($course, 'course'))->course_index());
+
+        $this->setGuestUser();
+        $this->assertSame('', $this->navigation($this->setup_page($course, 'course'))->course_index());
+    }
+
+    /**
+     * The course index starts open or closed from the theme setting, unless the user saved a choice.
+     */
+    public function test_course_index_open(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+
+        set_config('navdraweropen', '', 'theme_gcweb');
+        $this->assertFalse($this->navigation($this->setup_page($course, 'course'))->course_index_open());
+
+        set_config('navdraweropen', 'true', 'theme_gcweb');
+        $this->assertTrue($this->navigation($this->setup_page($course, 'course'))->course_index_open());
+
+        set_user_preference(navigation::COURSEINDEX_PREFERENCE, false);
+        $this->assertFalse($this->navigation($this->setup_page($course, 'course'))->course_index_open());
+    }
+
+    /**
+     * The columns layout renders the primary navigation and the course index on a course page.
+     */
+    public function test_columns_layout_renders_navigation(): void {
+        global $PAGE;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        set_config('navdraweropen', 'true', 'theme_gcweb');
+        $course = $this->getDataGenerator()->create_course();
+
+        $output = $this->setup_page($course, 'course');
+        // Core loads the blocks in header() before the layout is built.
+        $PAGE->blocks->load_blocks();
+        $PAGE->blocks->create_all_block_instances();
+        $html = $output->render_from_template('theme_gcweb/columns', $output->page_context()->layout());
+
+        $this->assertStringContainsString('id="gcweb-courseindex"', $html);
+        $this->assertStringContainsString('id="theme_boost-drawers-courseindex"', $html);
+        $this->assertStringContainsString('show-drawer-left', $html);
+        $this->assertStringContainsString('href="#gcweb-courseindex"', $html);
+        $this->assertMatchesRegularExpression('/<ul class="list-inline menu" role="menubar">\s*<li>/', $html);
+    }
+}

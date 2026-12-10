@@ -42,11 +42,19 @@ $themename = 'theme_gcweb';
 if ($ADMIN->fulltree) {
     $themename = 'theme_gcweb';
     $settings = new theme_boost_admin_settingspage_tabs('themesettinggcweb', get_string('configtitle', $themename));
+    $resettheme = is_siteadmin() && optional_param('resettheme', 0, PARAM_INT) == 1 && confirm_sesskey();
 
-    // First time or reset, remove any previous setting.
-    if (empty(get_config($themename, 'init')) || (is_siteadmin() && optional_param('resettheme', 0, PARAM_INT) == 1)) {
+    // Reset settings only after an administrator explicitly confirms the request.
+    if ($resettheme) {
         unset_all_config_for_plugin($themename);
     }
+
+    // Keep saved values if the initialization flag is missing; only fill unset defaults.
+    $setdefault = static function(string $name, $value) use ($themename): void {
+        if (get_config($themename, $name) === false) {
+            set_config($name, $value, $themename);
+        }
+    };
 
     require('settings/general.php');
     require('settings/css.php'); // TODO: Settings page is done however the theme does not include in the SCSS information.
@@ -60,7 +68,7 @@ if ($ADMIN->fulltree) {
     require('settings/about.php');
 
     // First time or reset, set init flag.
-    if (empty(get_config($themename, 'init')) || (is_siteadmin() && optional_param('resettheme', 0, PARAM_INT) == 1)) {
+    if (empty(get_config($themename, 'init')) || $resettheme) {
         set_config('init', 1, $themename);
     }
 }

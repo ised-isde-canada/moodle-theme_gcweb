@@ -35,6 +35,8 @@ By using this theme, departments and agencies in the Government of Canada can fo
 
 ## What's new?
 
+* Existing theme settings are preserved if the initialization flag is missing.
+  An explicit reset requires a site administrator and a valid session key.
 * We have completed initial development and specification design.
 * The theme is now compatible with Moodle LMS 3.9, 3.10 and 3.11.
 * The theme now supports H5P activity content types and the H5P Content Bank.

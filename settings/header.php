@@ -28,17 +28,17 @@ defined('MOODLE_INTERNAL') || die;
 // General settings.
 $page = new admin_settingpage($themename . '_header', get_string('header', $themename));
 
-// If first time, initialize this tab's settings with defaults.
-if (empty(get_config($themename, 'init')) || (is_siteadmin() && optional_param('resettheme', 0, PARAM_INT) == 1)) {
-    set_config('showprofilelink', 0, $themename); // No.
-    set_config('showlogoutlink', 0, $themename); // No.
-    set_config('showsignon', 1, $themename); // Yes.
-    set_config('showregister', 1, $themename); // Yes.
-    set_config('showaccountsettings', 1, $themename); // Yes.
-    set_config('alternatelogouturl', '', $themename); // None.
-    set_config('showsearch', 1, $themename); // Yes.
-    set_config('showhomebreadcrumbs', 1, $themename); // Yes.
-    set_config('prebreadcrumbs', '', $themename); // None.
+// Initialize missing settings with defaults, or reset all settings when requested.
+if (empty(get_config($themename, 'init')) || $resettheme) {
+    $setdefault('showprofilelink', 0); // No.
+    $setdefault('showlogoutlink', 0); // No.
+    $setdefault('showsignon', 1); // Yes.
+    $setdefault('showregister', 1); // Yes.
+    $setdefault('showaccountsettings', 1); // Yes.
+    $setdefault('alternatelogouturl', ''); // None.
+    $setdefault('showsearch', 1); // Yes.
+    $setdefault('showhomebreadcrumbs', 1); // Yes.
+    $setdefault('prebreadcrumbs', ''); // None.
 }
 
 // Site type indicator.

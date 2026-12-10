@@ -24,49 +24,6 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-user_preference_allow_ajax_update('drawer-open-nav', PARAM_ALPHA);
-require_once($CFG->libdir . '/behat/lib.php');
-
 $PAGE->requires->jquery();
 
-require(__DIR__ . '/../framework/settings.php');
-
-$templatecontext = [
-    'output' => $OUTPUT,
-    'pageheading' => $_PAGE['pageheading'],
-    'pageheadinghidden' => $_PAGE['pageheadinghidden'],
-    'standard_head_html' => $_PAGE['standard_head_html'],
-    'sidepreblocks' => $_PAGE['blockspre'],
-    'sidepostblocks' => $_PAGE['blockspost'],
-    'haspreblocks' => $_PAGE['hassidepre'],
-    'haspostblocks' => $_PAGE['hassidepost'],
-    'contentpreblocks' => $_PAGE['contentpre'],
-    'contentpostblocks' => $_PAGE['contentpost'],
-    'regionmainsettingsmenu' => $_PAGE['regionmainsettingsmenu'],
-    'hasregionmainsettingsmenu' => $_PAGE['hasregionmainsettingsmenu'],
-    'hasblocks' => $_PAGE['hasblocks'],
-    'htmlattributes' => $_PAGE['htmlattributes'],
-    'bodyattributes' => $_PAGE['bodyattributes'],
-    'alerts' => $_PAGE['alerts'],
-    'wetboew' => $_PAGE['themewww'] . '/framework',
-    'langmenu' => $_PAGE['langmenu'],
-    'lang' => $_PAGE['lang'],
-    'lastmodified' => $_PAGE['lastmodified'],
-    'pagebutton' => $_PAGE['pagebutton'],
-    'showproblembutton' => $_PAGE['showproblembutton'],
-    'problembuttonurl' => $_PAGE['problembuttonurl'],
-    'showsharebutton' => $_PAGE['showsharebutton'],
-    'loggedin' => (!isguestuser() && isloggedin()),
-    'wwwroot' => $CFG->wwwroot,
-    'shownavdrawer' => $_PAGE['shownavdrawer'],
-    'navdraweropen' => $_PAGE['navdraweropen'],
-    'showmoodledocs' => $_PAGE['showmoodledocs'],
-    'showhomelink' => $_PAGE['showhomelink'],
-    'showlogininfo' => $_PAGE['showlogininfo'],
-    'footnote' => $_PAGE['footnote'],
-    'footertext' => $_PAGE['footertext'],
-    'links' => false,
-
-    'flatnavigation' => $_PAGE['flatnavigation']
-];
-echo $OUTPUT->render_from_template('theme_gcweb/columns', $templatecontext);
+echo $OUTPUT->render_from_template('theme_gcweb/columns', $OUTPUT->page_context()->layout());

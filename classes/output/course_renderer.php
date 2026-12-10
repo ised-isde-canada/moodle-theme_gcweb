@@ -162,7 +162,7 @@ class course_renderer extends \core_course_renderer {
             return '';
         }
 
-        global $CFG, $OUTPUT, $USER, $_PAGE;
+        global $CFG, $OUTPUT, $USER;
 
         // Note: If you modify the list of layouts, you must change the language file, settings/general.php,
         // wet-boew-moodle.css, wet-boew-moodle-min.css and classes/output/course_renderer.php.
@@ -173,7 +173,8 @@ class course_renderer extends \core_course_renderer {
         $systemcontext = $this->page->bodyid;
 
         $content = '';
-        $hasside = !empty($_PAGE['hasblocks']) ? ' hasside' : ' noside';
+        $hasblocks = $OUTPUT instanceof \theme_gcweb\output\core_renderer && $OUTPUT->page_context()->has_blocks();
+        $hasside = $hasblocks ? ' hasside' : ' noside';
         $grid = 'cols-' . $columns . $hasside . ' clayout' . $courselistlayout;
 
         switch($courselistlayout) {

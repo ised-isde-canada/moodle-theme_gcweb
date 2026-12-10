@@ -28,7 +28,7 @@
     <div id="page-wrapper">
         <main role="main" property="mainContentOfPage" class="container">
 
-            <div id="page" class="container-fluid">
+            <div id="page" class="container-fluid{{#courseindexopen}} show-drawer-left{{/courseindexopen}}">
                 {{! Extra buttons and gear menu }}
                 {{>theme_gcweb/navbar}}
                 {{#settingsmenu}}
@@ -37,16 +37,50 @@
                 </div>
                 {{/settingsmenu}}
                 <h1 id="wb-cont"{{{ pageheadinghidden }}}>{{{ pageheading }}}</h1>
+                {{#secondarymoremenu}}
+                <div class="secondary-navigation d-print-none">
+                    {{> core/secondarymoremenu }}
+                </div>
+                {{/secondarymoremenu}}
+                {{#courseindex}}
+                <button type="button" class="btn btn-default gcweb-courseindex-toggle"
+                        data-toggler="drawers" data-action="toggle" data-target="theme_boost-drawers-courseindex">
+                    <span class="dir-rtl-hide">{{#pix}} e/sidebar_left, core {{/pix}}</span>
+                    <span class="dir-ltr-hide">{{#pix}} e/sidebar_right, core {{/pix}}</span>
+                    {{#str}} opendrawerindex, core {{/str}}
+                </button>
+                {{/courseindex}}
                 <div id="page-content" class="row">
                     {{#contentpreblocks}}
                     <div id="region-content-pre" class="block-content-pre row">
                         {{{ contentpreblocks }}}
                     </div>
                     {{/contentpreblocks}}
-                    <div id="region-main-box" class="col{{#hasblocks}} col-xl-9 col-lg-8 col-md-7{{/hasblocks}}">
+                    {{#courseindex}}
+                    <div id="gcweb-courseindex" class="d-print-none">
+                        {{< theme_boost/drawer }}
+                            {{$id}}theme_boost-drawers-courseindex{{/id}}
+                            {{$drawerheading}}{{> theme_boost/courseindexdrawerheading }}{{/drawerheading}}
+                            {{$drawercontrols}}{{> theme_boost/courseindexdrawercontrols }}{{/drawercontrols}}
+                            {{$drawerclasses}}drawer drawer-left{{#courseindexopen}} show{{/courseindexopen}}{{/drawerclasses}}
+                            {{$drawercontent}}
+                                {{{ courseindex }}}
+                            {{/drawercontent}}
+                            {{$drawerpreferencename}}drawer-open-index{{/drawerpreferencename}}
+                            {{$drawerstate}}show-drawer-left{{/drawerstate}}
+                            {{$tooltipplacement}}right{{/tooltipplacement}}
+                            {{$closebuttontext}}{{#str}}closecourseindex, core{{/str}}{{/closebuttontext}}
+                            {{$closebuttonicon}}
+                                <span class="dir-rtl-hide">{{#pix}} e/sidebar_left, core {{/pix}}</span>
+                                <span class="dir-ltr-hide">{{#pix}} e/sidebar_right, core {{/pix}}</span>
+                            {{/closebuttonicon}}
+                        {{/ theme_boost/drawer }}
+                    </div>
+                    {{/courseindex}}
+                    <div id="region-main-box" class="col">
                         {{#hasregionmainsettingsmenu}}
                         <div id="region-main-settings-menu" class="d-print-none">
-                            <div>{{{ output.region_main_settings_menu }}}</div>
+                            <div>{{{ regionmainsettingsmenu }}}</div>
                         </div>
                         {{/hasregionmainsettingsmenu}}
                         <section id="region-main" class="region-main-content">
@@ -55,6 +89,16 @@
                             <div class="region_main_settings_menu_proxy"></div>
                             {{/hasregionmainsettingsmenu}}
                             {{{ output.course_content_header }}}
+                            {{#headercontent}}
+                            {{> core/activity_header }}
+                            {{/headercontent}}
+                            {{#overflow}}
+                            <div class="container-fluid tertiary-navigation">
+                                <div class="navitem">
+                                    {{> core/tertiary_navigation_selector }}
+                                </div>
+                            </div>
+                            {{/overflow}}
                             {{{ output.main_content }}}
                             {{{ output.activity_navigation }}}
                             {{{ output.course_content_footer }}}
@@ -63,6 +107,7 @@
                     {{#hasblocks}}
                     <div id="side-blocks" class="col-xl-3 col-lg-4 col-md-5">
                         <section data-region="blocks-column" class="hidden-print">
+                            {{{ addblockbutton }}}
                             {{#haspreblocks}}
                             {{{ sidepreblocks }}}
                             {{/haspreblocks}}

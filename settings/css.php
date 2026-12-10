@@ -27,10 +27,10 @@ defined('MOODLE_INTERNAL') || die;
 // General settings.
 $page = new admin_settingpage($themename . '_advanced', get_string('advancedsettings', 'theme_boost'));
 
-// If first time, initialize this tab's settings with defaults.
-if (empty(get_config($themename, 'init')) || (is_siteadmin() && optional_param('resettheme', 0, PARAM_INT) == 1)) {
-    set_config('scsspre', '', $themename); // Empty.
-    set_config('scss', '', $themename); // Empty.
+// Initialize missing settings with defaults, or reset all settings when requested.
+if (empty(get_config($themename, 'init')) || $resettheme) {
+    $setdefault('scsspre', ''); // Empty.
+    $setdefault('scss', ''); // Empty.
 }
 
 // Define settings: Raw initial SCSS.

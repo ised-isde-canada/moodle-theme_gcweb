@@ -23,7 +23,9 @@
     <ul id="wb-tphp">
         <li class="wb-slc"><a class="wb-sl" href="#maincontent">{{# str }} skiptomain, theme_gcweb {{/ str }}</a></li>
         <li class="wb-slc visible-sm visible-md visible-lg"><a class="wb-sl" href="#wb-info">{{# str }} skiptoabout, theme_gcweb {{/ str }}</a></li>
-        {{{ skiptosectnav }}}
+        {{#skiptocourseindex}}
+        <li class="wb-slc visible-lg"><a class="wb-sl" href="#gcweb-courseindex">{{# str }} skiptosectnav, theme_gcweb {{/ str }}</a></li>
+        {{/skiptocourseindex}}
     </ul>
     <header id="page-header" class="clearfix gc-app">
         <div id="wb-bnr" class="container">
@@ -161,7 +163,10 @@
                 <h2>{{# str }} mainmenu, theme_gcweb {{/ str }}</h2>
                 <div class="row">
                     <ul class="list-inline menu" role="menubar">
-                        {{! Custom Menu - Main menu - Mega Menu }}
+                        {{! Moodle primary navigation, then the custom menu (Main menu - Mega Menu). }}
+                        {{#primarynav}}
+                        {{> core/custom_menu_item }}
+                        {{/primarynav}}
                         {{{ output.custom_menu }}}
                     </ul>
                 </div>

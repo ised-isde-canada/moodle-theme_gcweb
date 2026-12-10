@@ -168,36 +168,6 @@ function theme_gcweb_get_extra_scss($theme) {
         $customcss .= '#page-site-index .sitelink,';
     }
 
-    // Nav Drawer - remove some navigation in course.
-    // If you need more control, try the Boost Navigation Fumbling plugin:
-    // https://moodle.org/plugins/local_boostnavigation.
-    if (empty($theme->settings->coursenavdrawermyhome)) {
-        $customcss .= '.pagelayout-course #nav-drawer [data-key="myhome"],'; // Dashboard.
-        $customcss .= '.pagelayout-incourse #nav-drawer [data-key="myhome"],'; // Dashboard.
-    }
-    if (empty($theme->settings->coursenavdrawersitehome)) {
-        $customcss .= '.pagelayout-course #nav-drawer [data-key="home"],'; // Home.
-        $customcss .= '.pagelayout-incourse #nav-drawer [data-key="home"],'; // Home.
-    }
-    if (empty($theme->settings->coursenavdrawercalendar)) { // Calendar.
-        $customcss .= '.pagelayout-course #nav-drawer [data-key="calendar"],';
-        $customcss .= '.pagelayout-incourse #nav-drawer [data-key="calendar"],';
-    }
-    if (empty($theme->settings->coursenavdrawerprivatefiles)) { // Private files.
-        $customcss .= '.pagelayout-course #nav-drawer [data-key="privatefiles"],';
-        $customcss .= '.pagelayout-incourse #nav-drawer [data-key="privatefiles"],';
-    }
-    if (empty($theme->settings->coursenavdrawercontentbank)) { // Content Bank.
-        $customcss .= '.pagelayout-course #nav-drawer [data-key="contentbank"],';
-        $customcss .= '.pagelayout-incourse #nav-drawer [data-key="contentbank"],';
-    }
-    if (empty($theme->settings->coursenavdrawermycourses)) { // My Courses and the courses.
-        $customcss .= '.pagelayout-course #nav-drawer [data-key="mycourses"],';
-        $customcss .= '.pagelayout-incourse #nav-drawer [data-key="mycourses"],';
-        $customcss .= '.pagelayout-course #nav-drawer [data-parent-key="mycourses"],';
-        $customcss .= '.pagelayout-incourse #nav-drawer [data-parent-key="mycourses"],';
-    }
-
     // If there is something to hide, hide it.
     if (!empty($customcss)) {
         $customcss .= ' displaynone {display: none;}';

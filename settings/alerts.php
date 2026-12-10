@@ -39,14 +39,14 @@ $iedetecttitle = '{mlang en}' . get_string_manager()->get_string('iedetect_headi
 $iedetectmessage = '<p>{mlang en}' . get_string_manager()->get_string('iedetect_message', 'theme_gcweb', null, 'en') . '{/mlang}'
         . '{mlang fr}' . get_string_manager()->get_string('iedetect_message', 'theme_gcweb', null, 'fr') . '{/mlang}</p>';
 
-// If first time, initialize this tab's settings with defaults.
-if (empty(get_config($themename, 'init')) || (is_siteadmin() && optional_param('resettheme', 0, PARAM_INT) == 1)) {
+// Initialize missing settings with defaults, or reset all settings when requested.
+if (empty(get_config($themename, 'init')) || $resettheme) {
     for ($cnt = 1; $cnt <= 4; $cnt++) {
-        set_config('alert' . $cnt . 'type', $alerttypes[$cnt - 1], $themename);
+        $setdefault('alert' . $cnt . 'type', $alerttypes[$cnt - 1]);
     }
     // IE Detection Alert.
-    set_config('alertiedetectenable', true, $themename);
-    set_config('alertiedetecttype', $alerttypes[1], $themename);
+    $setdefault('alertiedetectenable', true);
+    $setdefault('alertiedetecttype', $alerttypes[1]);
 }
 
 // User alerts.

@@ -27,15 +27,15 @@ defined('MOODLE_INTERNAL') || die;
 // General settings.
 $page = new admin_settingpage($themename . '_footer', get_string('footer', $themename));
 
-// If first time, initialize this tab's settings with defaults.
-if (empty(get_config($themename, 'init')) || (is_siteadmin() && optional_param('resettheme', 0, PARAM_INT) == 1)) {
-    set_config('showproblem', 1, $themename); // Yes.
-    set_config('problembuttonurl', '', $themename); // None.
-    set_config('showshare', 0, $themename); // No.
-    set_config('footershowmoodledocs', 1, $themename); // Yes.
-    set_config('footershowhomelink', 1, $themename); // Yes.
-    set_config('footershowlogininfo', 1, $themename); // Yes.
-    set_config('footnote', '', $themename); // Blank.
+// Initialize missing settings with defaults, or reset all settings when requested.
+if (empty(get_config($themename, 'init')) || $resettheme) {
+    $setdefault('showproblem', 1); // Yes.
+    $setdefault('problembuttonurl', ''); // None.
+    $setdefault('showshare', 0); // No.
+    $setdefault('footershowmoodledocs', 1); // Yes.
+    $setdefault('footershowhomelink', 1); // Yes.
+    $setdefault('footershowlogininfo', 1); // Yes.
+    $setdefault('footnote', ''); // Blank.
 }
 
 // Show Problem button.

@@ -73,6 +73,7 @@ $THEME->addblockposition = BLOCK_ADDBLOCK_POSITION_FLATNAV;
 $THEME->iconsystem = \core\output\icon_system::FONTAWESOME;
 
 // This is the function that returns the SCSS source for the main file in our theme.
+// Intentionally disabled (scssx): the theme's SCSS is broken, so styles come from the CSS files in the style/ folder.
 $THEME->scssx = function($theme) {
     return theme_gcweb_get_main_scss_content($theme);
 };

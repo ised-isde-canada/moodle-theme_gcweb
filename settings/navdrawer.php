@@ -28,12 +28,12 @@ defined('MOODLE_INTERNAL') || die;
 $page = new admin_settingpage($themename . '_navdrawer', get_string('navdrawersettings', 'theme_gcweb'));
 $draweritems = ['myhome', 'sitehome', 'calendar', 'privatefiles', 'contentbank', 'mycourses'];
 
-// If first time, initialize this tab's settings with defaults.
-if (empty(get_config($themename, 'init')) || (is_siteadmin() && optional_param('resettheme', 0, PARAM_INT) == 1)) {
-    set_config('shownavdrawer', 1, $themename); // Yes.
-    set_config('navdraweropen', 'true', $themename); // Open.
+// Initialize missing settings with defaults, or reset all settings when requested.
+if (empty(get_config($themename, 'init')) || $resettheme) {
+    $setdefault('shownavdrawer', 1); // Yes.
+    $setdefault('navdraweropen', 'true'); // Open.
     foreach ($draweritems as $item) { // Show/Hide some items in Nav Drawer when in a course.
-        set_config('coursenavdrawer' . $item, ($item == 'contentbank' ? '1' : '0'), $themename); // No, except Content Bank.
+        $setdefault('coursenavdrawer' . $item, ($item == 'contentbank' ? '1' : '0')); // No, except Content Bank.
     }
 }
 

@@ -171,6 +171,7 @@ $string['filtercoursesbylang_desc'] = 'Les cours dont la langue est imposée, si
 //
 // User Profile Fields tab (the rest are all built into Moodle).
 //
+$string['moodlenetprofile'] = 'Identifiant du profil MoodleNet';
 // $string['showprofile_heading'] = '';
 // $string['showprofilesection_desc'] = '';
 
