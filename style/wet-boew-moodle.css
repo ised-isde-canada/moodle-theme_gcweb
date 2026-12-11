@@ -466,7 +466,6 @@ a.disabled {
 .app-bar .navbar-plugin-output {
     display: flex;
     align-items: center;
-    color: #fff;
 }
 .app-bar .navbar-plugin-output > :is(a, button, [role="button"]),
 .app-bar .navbar-plugin-output > * > :is(a, button, [role="button"]),
@@ -500,11 +499,28 @@ a.disabled {
 }
 
 .YAK .nav-item a.view-more {
-    text-decoration: underline;
-    font-weight: 600;
+    text-decoration: none;
 }
-.YAK .nav-item a.view-more:visited {
-    font-weight: 300;
+.YAK .nav-item a.view-more:hover,
+.YAK .nav-item a.view-more:focus {
+    text-decoration: underline;
+}
+/* The notification tray sits inside the CDTS account list. Undo that list's right alignment and account button styles in the tray. */
+.app-list-account .popover-region-container {
+    text-align: left;
+}
+.app-list-account .popover-region-header-actions .btn {
+    min-height: 0;
+    padding: 0;
+    color: #284142;
+    background-color: transparent;
+    box-shadow: none;
+    cursor: pointer;
+    text-decoration: none;
+}
+.app-list-account .popover-region-header-actions .btn:focus-visible {
+    outline: 2px solid #284142;
+    outline-offset: 2px;
 }
 .YAK .popover-region {
     display: inline-block;
@@ -552,6 +568,7 @@ a.disabled {
 }
 .popover-region-header-text {
     font-size: 1.6rem;
+    font-weight: normal;
     line-height: 27px;
 }
 .popover-region-header-container {
