@@ -53,6 +53,7 @@ By using this theme, departments and agencies in the Government of Canada can fo
   now uses the full width of the page.
 * The account items in the application bar stay on one line. On medium
   screens the user menu shows only the user's picture.
+* Application bar plugin icons are white and appear side by side.
 * The "Columns" course list setting now sets the most course cards per row on
   the Home page, course category pages, the Dashboard and My courses (Course
   overview, Card view). Fewer cards are shown when there is not enough space.

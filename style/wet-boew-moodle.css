@@ -462,6 +462,22 @@ a.disabled {
 .YAK .nav-item a.view-more:hover {
     color: #284142;
 }
+/* Keep navbar plugin controls together and visible without changing their menus. */
+.app-bar .navbar-plugin-output {
+    display: flex;
+    align-items: center;
+    color: #fff;
+}
+.app-bar .navbar-plugin-output > :is(a, button, [role="button"]),
+.app-bar .navbar-plugin-output > * > :is(a, button, [role="button"]),
+.app-bar .navbar-plugin-output > :is(a, button, [role="button"]) i,
+.app-bar .navbar-plugin-output > * > :is(a, button, [role="button"]) i {
+    color: #fff;
+}
+.app-bar .navbar-plugin-output > :is(a, button, [role="button"]).btn,
+.app-bar .navbar-plugin-output > * > :is(a, button, [role="button"]).btn {
+    background-color: transparent;
+}
 /*
 .YAK .content-item-container:hover,
 .YAK .popover-region-container,
