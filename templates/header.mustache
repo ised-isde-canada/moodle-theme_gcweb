@@ -66,28 +66,28 @@
                         <h2 class="wb-inv">{{{ sitename }}}</h2>
                        <a class="app-name" href="{{{ wwwroot }}}">{{{ sitename }}}</a>
                     </section>
-                    <nav class="col-sm-5 hidden-xs hidden-print">
+                    <nav class="col-sm-5 hidden-print">
                         <h2 class="wb-inv">{{# str }} accountmenu, theme_gcweb {{/ str }}</h2>
                         <ul class="YAK app-list-account list-unstyled">
-                            <!-- navbar_plugin_output -->
+                            {{! Plugin icons show on all screen sizes. The other items have copies in the mobile bar below. }}
                             <li class="nav-item navbar-plugin-output">{{{ output.navbar_plugin_output }}}</li>
                             {{#showaccountsettings}}{{! usermenu }}
-                            <li class="nav-item align-items-center">{{{ output.user_menu }}}</li>
+                            <li class="nav-item align-items-center hidden-xs">{{{ output.user_menu }}}</li>
                             {{/showaccountsettings}}
                             {{^loggedin}}
                                 {{#showregister}}
-                                <li class="nav-item"><a class="btn registrer" href="{{{ registerurl }}}">{{# str }} register, theme_gcweb {{/ str }}</a></li>
+                                <li class="nav-item hidden-xs"><a class="btn registrer" href="{{{ registerurl }}}">{{# str }} register, theme_gcweb {{/ str }}</a></li>
                                 {{/showregister}}
                                 {{#signonurl}}
-                                <li class="nav-item"><a class="btn signon" href="{{{ signonurl }}}"><span class="glyphicon glyphicon-off" aria-hidden="true"></span> {{# str }} signon, theme_gcweb {{/ str }}</a></li>
+                                <li class="nav-item hidden-xs"><a class="btn signon" href="{{{ signonurl }}}"><span class="glyphicon glyphicon-off" aria-hidden="true"></span> {{# str }} signon, theme_gcweb {{/ str }}</a></li>
                                 {{/signonurl}}
                             {{/loggedin}}
                             {{#loggedin}}
                                 {{#showaccountsettings}}
-                                <li><a class="btn account" href="{{{ accountsettingsurl }}}?id={{userid}}"><span class="glyphicon glyphicon-cog" aria-hidden="true"></span> {{# str }} accountsettings, theme_gcweb {{/ str }}</a></li>
+                                <li class="hidden-xs"><a class="btn account" href="{{{ accountsettingsurl }}}?id={{userid}}"><span class="glyphicon glyphicon-cog" aria-hidden="true"></span> {{# str }} accountsettings, theme_gcweb {{/ str }}</a></li>
                                 {{/showaccountsettings}}
                                 {{#signouturl}}
-                                <li><a class="btn signout" href="{{{ signouturl }}}"><span class="glyphicon glyphicon-off" aria-hidden="true"></span> {{# str }} signout, theme_gcweb {{/ str }}</a></li>
+                                <li class="hidden-xs"><a class="btn signout" href="{{{ signouturl }}}"><span class="glyphicon glyphicon-off" aria-hidden="true"></span> {{# str }} signout, theme_gcweb {{/ str }}</a></li>
                                 {{/signouturl}}
                             {{/loggedin}}
                         </ul>
