@@ -56,6 +56,7 @@ By using this theme, departments and agencies in the Government of Canada can fo
 * Application bar plugin icons are white and appear side by side.
 * Application bar plugin icons (notifications, messages and others) now also
   appear on phones.
+* Separators in the main menu are visible again.
 * The "Columns" course list setting now sets the most course cards per row on
   the Home page, course category pages, the Dashboard and My courses (Course
   overview, Card view). Fewer cards are shown when there is not enough space.

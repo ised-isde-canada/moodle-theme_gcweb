@@ -83,6 +83,11 @@ ul.app-list-account {
 #wb-bc .row > .breadcrumb {
     width: auto;
 }
+/* Bootstrap 5 only defines the divider variables inside .dropdown-menu, so primary menu dividers in the WET menu had no border. */
+#wb-sm .dropdown-divider {
+    --bs-dropdown-divider-bg: var(--bs-border-color-translucent);
+    --bs-dropdown-divider-margin-y: 0.5rem;
+}
 /* Keep the site name and all account items on one line in the desktop app bar. */
 @media (min-width: 768px) {
     .app-bar .container > .row {
