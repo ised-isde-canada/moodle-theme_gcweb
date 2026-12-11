@@ -133,9 +133,15 @@ class course_renderer extends \core_course_renderer {
         }
         $coursefiles = $course->get_course_overviewfiles();
         foreach ($coursefiles as $file) {
-            if ($isimage = $file->is_valid_image()) {
-                $imgurl = file_encode_url("/pluginfile.php", '/' . $file->get_contextid() . '/' . $file->get_component() . '/' . $file->get_filearea() . $file->get_filepath() . $file->get_filename() , !$isimage);
-                $imgurl = new moodle_url($imgurl);
+            if ($file->is_valid_image()) {
+                $imgurl = moodle_url::make_pluginfile_url(
+                    $file->get_contextid(),
+                    $file->get_component(),
+                    $file->get_filearea(),
+                    null,
+                    $file->get_filepath(),
+                    $file->get_filename()
+                );
             }
         }
         if (empty($imgurl)) {
